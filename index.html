@@ -1,0 +1,1133 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#121314">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23121314'/%3E%3Cpath d='M10 7v18M22 7v18M10 12h12M10 17h12M10 22h12' stroke='%23C6F03A' stroke-width='2.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<title>Floorboard &#183; store team points</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800;900&family=Schibsted+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap');
+
+/* ---------- Tokens ---------- */
+:root{
+  --ground:#EDEDE7; --surface:#F7F7F3; --paper:#FFFFFF;
+  --ink:#121314; --ink-2:#34373A; --muted:#62666A; --faint:#8A8E91;
+  --rule:#D3D3CB; --rule-strong:#121314;
+  --band:#121314; --band-2:#1E2022; --band-rule:#3A3D40; --band-ink:#F2F2EC; --band-muted:#A3A7AA;
+  --signal:#C6F03A; --signal-ink:#121314; --signal-soft:#E3F3B4; --signal-text:#4E6A00;
+  --hot:#FF5A1F; --hot-text:#C93C08;
+  --c1:#7FA80F; --c2:#3B7BE0; --c3:#E8551C; --c4:#16968D; --c5:#B9831A;
+  --cta:#121314; --cta-ink:#EDEDE7; --cta-accent:#C6F03A;
+  --scrim:rgba(18,19,20,.46);
+  --shadow:0 18px 40px -18px rgba(18,19,20,.45);
+  --display:'Big Shoulders Display', 'Arial Narrow', sans-serif;
+  --ui:'Schibsted Grotesk', 'Helvetica Neue', Arial, sans-serif;
+  --mono:'JetBrains Mono', ui-monospace, Menlo, monospace;
+  --g:16px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme=light]){
+    --ground:#0E0F10; --surface:#18191B; --paper:#141516;
+    --ink:#EEEEE8; --ink-2:#C9CBC6; --muted:#979B9E; --faint:#6E7276;
+    --rule:#2A2C2F; --rule-strong:#EEEEE8;
+    --band:#1A1C1E; --band-2:#232528; --band-rule:#3A3D40; --band-ink:#F2F2EC; --band-muted:#A3A7AA;
+    --signal:#C6F03A; --signal-ink:#121314; --signal-soft:#27310E; --signal-text:#C6F03A;
+    --hot:#FF6A2E; --hot-text:#FF8A5C;
+    --c1:#7AA015; --c2:#5B8FF0; --c3:#D95A26; --c4:#1C9A8F; --c5:#B8841F;
+    --cta:#C6F03A; --cta-ink:#121314; --cta-accent:#121314; --scrim:rgba(0,0,0,.62);
+    --shadow:0 18px 40px -18px rgba(0,0,0,.8);
+    color-scheme:dark;
+  }
+}
+:root[data-theme=dark], .tv{
+  --ground:#0E0F10; --surface:#18191B; --paper:#141516;
+  --ink:#EEEEE8; --ink-2:#C9CBC6; --muted:#979B9E; --faint:#6E7276;
+  --rule:#2A2C2F; --rule-strong:#EEEEE8;
+  --band:#1A1C1E; --band-2:#232528; --band-rule:#3A3D40; --band-ink:#F2F2EC; --band-muted:#A3A7AA;
+  --signal:#C6F03A; --signal-ink:#121314; --signal-soft:#27310E; --signal-text:#C6F03A;
+  --hot:#FF6A2E; --hot-text:#FF8A5C;
+  --c1:#7AA015; --c2:#5B8FF0; --c3:#D95A26; --c4:#1C9A8F; --c5:#B8841F;
+  --cta:#C6F03A; --cta-ink:#121314; --cta-accent:#121314; --scrim:rgba(0,0,0,.62);
+  --shadow:0 18px 40px -18px rgba(0,0,0,.8);
+  color-scheme:dark;
+}
+
+/* ---------- Base ---------- */
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none !important}
+#main:focus,[tabindex="-1"]:focus{outline:none}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--ui);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+svg{display:block}
+.num{font-variant-numeric:tabular-nums}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.band :focus-visible,.tv :focus-visible{outline-color:var(--signal)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ico{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:square;stroke-linejoin:miter}
+.ico.sm{width:16px;height:16px}
+
+/* ---------- Shell ---------- */
+.app{max-width:1240px;margin:0 auto;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+.top{display:flex;align-items:center;gap:12px;padding:14px var(--g) 12px}
+.mark{font-family:var(--display);font-weight:900;font-size:30px;line-height:.9;letter-spacing:.01em;text-transform:uppercase;margin:0}
+.store{font-size:12px;color:var(--muted);margin-top:3px;letter-spacing:.02em}
+.top .grow{flex:1}
+.ibtn{width:44px;height:44px;display:grid;place-items:center;color:var(--ink)}
+.ibtn:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.deskNav{display:none}
+
+.seg{display:flex;border:1.5px solid var(--rule-strong);margin:0 var(--g) 14px}
+.seg button{flex:1;height:38px;font-family:var(--display);font-weight:700;font-size:16px;letter-spacing:.06em;text-transform:uppercase;border-left:1.5px solid var(--rule-strong)}
+.seg button:first-child{border-left:0}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--signal)}
+:root[data-theme=dark] .seg button[aria-pressed=true]{color:var(--signal-ink);background:var(--signal)}
+@media (prefers-color-scheme: dark){:root:not([data-theme=light]) .seg button[aria-pressed=true]{color:var(--signal-ink);background:var(--signal)}}
+
+/* ---------- Scorebug band ---------- */
+.band{background:var(--band);color:var(--band-ink);padding:18px var(--g) 0}
+.bandHead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.lbl{font-family:var(--display);font-weight:700;font-size:14px;letter-spacing:.08em;text-transform:uppercase}
+.band .lbl{color:var(--signal)}
+.big{font-family:var(--display);font-weight:800;font-size:clamp(64px,19vw,104px);line-height:.86;letter-spacing:-.01em;margin-top:6px}
+.of{font-family:var(--display);font-weight:700;font-size:17px;letter-spacing:.05em;text-transform:uppercase;color:var(--band-muted);text-align:right;line-height:1.15}
+.of b{display:block;color:var(--band-ink);font-size:30px;font-weight:800;letter-spacing:0}
+.track{position:relative;margin:16px 0 0;height:16px;border:1.5px solid var(--signal)}
+.track .fill{position:absolute;inset:0 auto 0 0;background:var(--signal);width:0;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.track .pace{position:absolute;top:-7px;bottom:-7px;width:3px;background:var(--hot);transform:translateX(-1.5px)}
+.ticks{position:relative;height:22px;margin-top:4px}
+.ticks span{position:absolute;transform:translateX(-50%);font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:.06em;color:var(--band-muted);padding-top:6px}
+.ticks span::before{content:"";position:absolute;left:50%;top:0;width:1.5px;height:5px;background:var(--band-rule)}
+.status{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--band-muted);padding:6px 0 16px}
+.status b{color:var(--band-ink);font-weight:600}
+.status .key{display:inline-block;width:3px;height:12px;background:var(--hot)}
+
+.podium{display:grid;grid-template-columns:1fr 1.18fr 1fr;align-items:end;gap:0;margin:0 calc(var(--g) * -1);padding:0 var(--g)}
+.pod{border:1.5px solid var(--band-rule);border-bottom:0;padding:10px 10px 12px;background:var(--band-2);min-width:0;position:relative}
+.pod + .pod{margin-left:-1.5px}
+.pod.p1{border-color:var(--signal);z-index:1;padding-top:14px}
+.pod .rk{font-family:var(--display);font-weight:900;font-size:46px;line-height:.8}
+.pod.p1 .rk{font-size:60px;color:var(--signal)}
+.pod .nm{font-family:var(--display);font-weight:700;font-size:19px;letter-spacing:.05em;text-transform:uppercase;margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pod.p1 .nm{color:var(--signal)}
+.pod .pt{font-family:var(--display);font-weight:800;font-size:26px;line-height:1}
+.pod.p1 .pt{font-size:32px}
+.pod.p2{min-height:132px}.pod.p1{min-height:160px}.pod.p3{min-height:116px}
+.pod.empty{opacity:.45}
+
+/* ---------- Ladder ---------- */
+.layout{display:block}
+.sect{padding:22px var(--g) 0}
+.sectHead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:6px}
+.h2{font-family:var(--display);font-weight:800;font-size:26px;letter-spacing:.02em;text-transform:uppercase;margin:0;line-height:1}
+.aside-note{font-size:13px;color:var(--muted)}
+.ladder{list-style:none;margin:0;padding:0;border-top:1.5px solid var(--rule-strong)}
+.row{display:grid;grid-template-columns:26px 34px minmax(0,1fr) auto 18px;align-items:center;gap:10px;padding:11px 4px 11px 2px;border-bottom:1px solid var(--rule);position:relative;background:var(--ground)}
+.row.me{background:var(--signal-soft)}
+.row .rk{font-family:var(--display);font-weight:800;font-size:24px;line-height:1;text-align:center}
+.av{width:34px;height:34px;border:1.5px solid var(--ink);border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:14px;letter-spacing:.04em}
+.who{min-width:0}
+.who .nm{display:flex;align-items:center;gap:6px;font-weight:600;font-size:15.5px;line-height:1.2}
+.who .nm span.t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.youTag{font-family:var(--display);font-weight:700;font-size:12px;letter-spacing:.08em;background:var(--ink);color:var(--ground);padding:1px 5px 0}
+.streak{display:inline-flex;align-items:center;gap:1px;color:var(--hot-text);font-family:var(--display);font-weight:800;font-size:15px}
+.streak .ico{width:15px;height:15px;stroke-width:2}
+.bar{position:relative;height:5px;background:color-mix(in srgb,var(--ink) 12%,transparent);margin-top:7px}
+.bar .fill{position:absolute;inset:0 auto 0 0;background:var(--ink);width:0;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.bar .fill.done{background:var(--signal-text)}
+.bar .pace{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--hot)}
+.sub{font-size:12.5px;color:var(--muted);margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .pts{font-family:var(--display);font-weight:800;font-size:30px;line-height:1;text-align:right}
+.mv{color:var(--muted);display:grid;place-items:center}
+.mv.up{color:var(--signal-text)}.mv.dn{color:var(--hot-text)}
+.row.flash{animation:flash 1.6s ease-out}
+@keyframes flash{0%{background:var(--signal)}100%{}}
+.peer{display:flex;gap:10px;align-items:center;padding:12px 2px 0;font-size:14px;color:var(--ink-2)}
+.peer b{font-weight:700}
+.empty-state{padding:22px 2px;color:var(--muted);font-size:14.5px;border-bottom:1px solid var(--rule)}
+
+.actions{display:flex;gap:10px;flex-wrap:wrap;padding:14px var(--g) 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 16px;border:1.5px solid var(--rule-strong);font-weight:600;font-size:14.5px;background:transparent}
+.btn:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.btn.solid{background:var(--ink);color:var(--ground);border-color:var(--ink)}
+.btn.solid:hover{background:var(--ink-2)}
+.btn.go{background:var(--signal);color:var(--signal-ink);border-color:var(--signal)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.wide{width:100%}
+.lnk{font-weight:600;font-size:14px;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1.5px}
+
+/* ---------- Docket ---------- */
+.docket{background:var(--paper);font-family:var(--mono);font-size:12.5px;padding:14px 14px 16px;border:1px solid var(--rule);margin-top:4px}
+.docket .dh{display:flex;justify-content:space-between;text-transform:uppercase;letter-spacing:.08em;font-size:11.5px;color:var(--muted);padding-bottom:10px;border-bottom:1.5px dashed var(--faint)}
+.dl{list-style:none;margin:0;padding:6px 0 0}
+.dl li{display:flex;align-items:baseline;gap:8px;padding:7px 0}
+.dl li + li{border-top:1px dashed var(--rule)}
+.dl .tm{color:var(--muted);flex:none;width:60px}
+.dl .what{flex:1;min-width:0;display:flex;align-items:baseline;gap:6px}
+.dl .what .n{flex:none;font-weight:700}
+.dl .what .p{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink-2)}
+.dl .what .dots{flex:1;border-bottom:1.5px dotted var(--faint);transform:translateY(-3px);min-width:10px}
+.dl .v{flex:none;font-weight:700}
+.dl li.rev .v,.dl li.rev .p{text-decoration:line-through;color:var(--faint)}
+.dl button.rowbtn{all:unset;display:flex;align-items:baseline;gap:8px;flex:1;min-width:0;cursor:pointer}
+.dl button.rowbtn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.dl .ko{color:var(--hot-text);display:flex;gap:6px;align-items:center}
+.docket .foot{border-top:1.5px dashed var(--faint);margin-top:8px;padding-top:10px;display:flex;justify-content:space-between;color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.08em}
+
+/* ---------- Bottom nav ---------- */
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--ground);border-top:1.5px solid var(--rule-strong);display:grid;grid-template-columns:1fr 1fr 1.5fr 1fr 1fr;padding-bottom:env(safe-area-inset-bottom)}
+.nav button{height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-family:var(--display);font-weight:700;font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.nav button[aria-current=page]{color:var(--ink)}
+.nav button[aria-current=page] .ico{stroke-width:2.25}
+.nav .log{background:var(--cta);color:var(--cta-ink);font-size:15px;flex-direction:row;gap:8px;margin:8px 6px;height:48px}
+.nav .log .ico{color:var(--cta-accent);stroke-width:2.5}
+
+/* ---------- Sheet / dialogs ---------- */
+.scrim{position:fixed;inset:0;background:var(--scrim);z-index:40;opacity:0;transition:opacity .2s}
+.scrim.on{opacity:1}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;background:var(--surface);max-height:92vh;display:flex;flex-direction:column;transform:translateY(100%);transition:transform .28s cubic-bezier(.2,.8,.2,1);border-top:1.5px solid var(--rule-strong)}
+.sheet.on{transform:none}
+.sheet .sh{display:flex;align-items:center;justify-content:space-between;padding:12px 8px 6px var(--g)}
+.sheet .sh h2{font-family:var(--display);font-weight:800;font-size:28px;text-transform:uppercase;letter-spacing:.02em;margin:0;line-height:1}
+.sheet .body{overflow:auto;padding:0 var(--g) 12px;-webkit-overflow-scrolling:touch}
+.sheet .foot{border-top:1px solid var(--rule);padding:12px var(--g) calc(12px + env(safe-area-inset-bottom));display:flex;gap:10px;align-items:center;background:var(--surface)}
+.step{font-family:var(--display);font-weight:700;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:14px 0 8px;display:flex;justify-content:space-between}
+.people{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 6px;margin:0 -2px;scrollbar-width:none}
+.people::-webkit-scrollbar{display:none}
+.pp{flex:none;display:flex;flex-direction:column;align-items:center;gap:5px;width:58px;padding:6px 0;font-size:12.5px;font-weight:600}
+.pp .av{width:42px;height:42px;font-size:16px}
+.pp[aria-pressed=true] .av{background:var(--cta);color:var(--cta-accent);border-color:var(--cta)}
+.cats{display:flex;gap:16px;overflow-x:auto;border-bottom:1px solid var(--rule);scrollbar-width:none;margin:0 calc(var(--g) * -1);padding:0 var(--g)}
+.cats::-webkit-scrollbar{display:none}
+.cats button{flex:none;height:38px;font-weight:600;font-size:13.5px;color:var(--muted);border-bottom:2.5px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.cats button[aria-pressed=true]{color:var(--ink);border-color:var(--ink)}
+.search{display:flex;align-items:center;gap:8px;border:1.5px solid var(--rule);height:42px;padding:0 10px;margin:10px 0 4px;background:var(--paper)}
+.search input{border:0;outline:0;background:transparent;flex:1;min-width:0;height:100%;font-size:16px}
+.search:focus-within{border-color:var(--ink)}
+.plist{list-style:none;margin:0;padding:0}
+.prod{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;text-align:left;padding:11px 8px 11px 6px;border-bottom:1px solid var(--rule);min-height:52px}
+.prod .sw{width:10px;height:10px}
+.prod .pn{font-weight:600;font-size:14px;line-height:1.25}
+.prod .pc{font-size:12px;color:var(--muted);margin-top:2px}
+.prod .pv{font-family:var(--display);font-weight:800;font-size:24px;line-height:1;text-align:right}
+.prod .pv small{display:block;font-size:11px;letter-spacing:.08em;color:var(--muted);font-weight:700}
+.prod[aria-pressed=true]{background:var(--cta);color:var(--cta-ink)}
+.prod[aria-pressed=true] .pc,.prod[aria-pressed=true] .pv small{color:inherit;opacity:.7}
+.prod[aria-pressed=true] .pv{color:var(--cta-accent)}
+.demo{font-family:var(--mono);font-size:10.5px;letter-spacing:.04em;color:var(--hot-text);margin-left:4px}
+.qty{display:flex;align-items:center;border:1.5px solid var(--rule-strong);height:52px;flex:none}
+.qty button{width:44px;height:100%;display:grid;place-items:center}
+.qty output{min-width:30px;text-align:center;font-family:var(--display);font-weight:800;font-size:26px}
+.logbtn{flex:1;height:52px;background:var(--cta);color:var(--cta-ink);display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-family:var(--display);font-weight:800;font-size:21px;letter-spacing:.06em;text-transform:uppercase}
+.logbtn b{color:var(--cta-accent);font-size:26px}
+.logbtn:disabled{opacity:.35;cursor:not-allowed}
+.more{margin-top:14px}
+.more summary{cursor:pointer;font-weight:600;font-size:14px;list-style:none;display:flex;gap:6px;align-items:center;min-height:36px}
+.more summary::-webkit-details-marker{display:none}
+.field{display:block;margin-top:10px}
+.field span{display:block;font-size:12.5px;font-weight:600;color:var(--ink-2);margin-bottom:5px}
+.field input,.field select,.field textarea{width:100%;height:44px;border:1.5px solid var(--rule);background:var(--paper);padding:0 10px;font-size:16px;border-radius:0}
+.field textarea{height:auto;min-height:150px;padding:10px;font-family:var(--mono);font-size:12px;line-height:1.5;resize:vertical}
+.field input:focus,.field select:focus,.field textarea:focus{outline:0;border-color:var(--ink)}
+.field .err{color:var(--hot-text);font-size:12.5px;margin-top:5px;display:block}
+.privacy{display:flex;gap:10px;align-items:flex-start;font-size:12.5px;color:var(--ink-2);background:color-mix(in srgb,var(--ink) 5%,transparent);padding:10px 12px;margin-top:14px}
+.privacy .ico{flex:none;margin-top:1px}
+
+.dlg{position:fixed;z-index:51;left:50%;top:50%;transform:translate(-50%,-46%);opacity:0;width:min(440px,calc(100vw - 32px));background:var(--surface);border:1.5px solid var(--rule-strong);box-shadow:var(--shadow);transition:opacity .18s,transform .18s;max-height:88vh;overflow:auto}
+.dlg.on{opacity:1;transform:translate(-50%,-50%)}
+.dlg .in{padding:18px}
+.dlg h2{font-family:var(--display);font-weight:800;font-size:26px;text-transform:uppercase;margin:0 0 8px;line-height:1}
+.dlg p{margin:0 0 12px;color:var(--ink-2)}
+.dlg .row2{display:flex;gap:10px;justify-content:flex-end;margin-top:16px}
+.radio{display:flex;flex-direction:column;border-top:1px solid var(--rule)}
+.radio label{display:flex;gap:10px;align-items:center;min-height:46px;border-bottom:1px solid var(--rule);font-weight:500;cursor:pointer}
+.radio input{accent-color:var(--ink);width:18px;height:18px}
+
+/* ---------- Toast (log moment) ---------- */
+.toast{position:fixed;left:0;right:0;top:0;z-index:60;background:var(--band);color:var(--band-ink);border-bottom:3px solid var(--signal);transform:translateY(-110%);transition:transform .32s cubic-bezier(.2,.8,.2,1);padding:calc(10px + env(safe-area-inset-top)) var(--g) 12px}
+.toast.on{transform:none}
+.toast .tin{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:14px}
+.toast .plus{font-family:var(--display);font-weight:900;font-size:52px;line-height:.9;color:var(--signal);min-width:2.6ch}
+.toast .tx{min-width:0}
+.toast .t1{font-family:var(--display);font-weight:800;font-size:22px;letter-spacing:.05em;text-transform:uppercase;line-height:1.05}
+.toast .t2{font-size:13px;color:var(--band-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.toast .t3{font-family:var(--display);font-weight:800;font-size:15px;letter-spacing:.08em;color:var(--signal);text-transform:uppercase;margin-top:2px}
+.toast button{margin-left:auto;color:var(--band-ink);font-weight:600;font-size:13px;text-decoration:underline;text-underline-offset:3px;flex:none;min-height:44px;padding:0 4px}
+.toast.big{border-bottom-color:var(--hot)}
+
+/* ---------- Stats ---------- */
+.kpis{display:grid;grid-template-columns:1fr 1fr;border-top:1.5px solid var(--rule-strong)}
+.kpi{padding:12px 4px 14px 0;border-bottom:1px solid var(--rule)}
+.kpi:nth-child(odd){padding-right:12px;border-right:1px solid var(--rule)}
+.kpi:nth-child(even){padding-left:12px}
+.kpi .k{font-size:12.5px;color:var(--muted);font-weight:600}
+.kpi .v{font-family:var(--display);font-weight:800;font-size:38px;line-height:1;margin-top:4px}
+.kpi .d{font-size:12.5px;color:var(--ink-2);margin-top:3px}
+.catrows{list-style:none;margin:0;padding:0;border-top:1.5px solid var(--rule-strong)}
+.catrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:11px 0 12px;border-bottom:1px solid var(--rule)}
+.catrow .cn{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14.5px}
+.catrow .sw{width:10px;height:10px;flex:none}
+.catrow .cv{font-family:var(--display);font-weight:800;font-size:24px;line-height:1;text-align:right}
+.catrow .cv small{font-family:var(--ui);font-weight:500;font-size:12.5px;color:var(--muted);margin-left:6px}
+.catrow .cb{grid-column:1 / -1;height:12px;position:relative}
+.catrow .cb i{position:absolute;inset:0 auto 0 0;border-radius:0 4px 4px 0;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.chart{width:100%;height:auto;overflow:visible}
+.chart text{font-family:var(--ui);font-size:11px;fill:var(--muted)}
+@media (max-width:599px){.chart text{font-size:12px}}
+.chart .grid{stroke:var(--rule);stroke-width:1}
+.chart .base{stroke:var(--ink);stroke-width:1.5}
+.chart .col{fill:var(--ink)}
+.chart .col.today{fill:var(--signal-text)}
+.chart .hit{fill:transparent}
+.chart .tgt{stroke:var(--hot);stroke-width:2;stroke-dasharray:5 4;fill:none}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--ink-2);margin:4px 0 10px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;display:inline-block}
+.legend .ln{width:16px;height:0;border-top:2px dashed var(--hot)}
+.mix{list-style:none;margin:0;padding:0;border-top:1.5px solid var(--rule-strong)}
+.mix li{display:grid;grid-template-columns:72px minmax(0,1fr) 52px;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--rule);font-size:14px}
+.mix .stack{display:flex;gap:2px;height:14px}
+.mix .stack i{display:block;height:100%;min-width:2px}
+.mix .stack i:last-child{border-radius:0 4px 4px 0}
+.mix .tot{font-family:var(--display);font-weight:800;font-size:20px;text-align:right}
+table.tbl{width:100%;border-collapse:collapse;font-size:13px;border-top:1.5px solid var(--rule-strong)}
+.tbl th,.tbl td{padding:8px 6px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap}
+.tbl th:first-child,.tbl td:first-child{text-align:left}
+.tbl th{font-weight:600;color:var(--muted);font-size:12px}
+.tblwrap{overflow-x:auto}
+.badges{list-style:none;margin:0;padding:0;border-top:1.5px solid var(--rule-strong)}
+.badge{display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--rule)}
+.badge svg.bm{width:48px;height:48px}
+.bm .frame{fill:var(--band);stroke:var(--band-rule);stroke-width:1.5}
+.bm .glyph{fill:none;stroke:var(--signal);stroke-width:2;stroke-linecap:square;stroke-linejoin:miter}
+.badge.locked .bm .frame{fill:none;stroke:var(--faint);stroke-width:1.5;stroke-dasharray:3 3}
+.badge.locked .bm .glyph{stroke:var(--faint)}
+.badge .bn{font-weight:700;font-size:15px}
+.badge .bd{font-size:13px;color:var(--muted)}
+.badge .holders{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.badge .holders .av{width:26px;height:26px;font-size:11px}
+.mini-badges{display:inline-flex;gap:2px;flex:none}
+.mini-badges svg{width:18px;height:18px}
+
+/* ---------- Rules ---------- */
+.note{font-size:13.5px;color:var(--ink-2);padding:12px 0 0;max-width:62ch}
+.grid4{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.prules{list-style:none;margin:0;padding:0;border-top:1.5px solid var(--rule-strong)}
+.prules li{display:grid;grid-template-columns:minmax(0,1fr) 64px 64px 36px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--rule)}
+.prules .pn{font-weight:600;font-size:13.5px;line-height:1.25;min-width:0}
+.prules .pc{font-size:12px;color:var(--muted)}
+.prules input{width:100%;height:38px;border:1.5px solid var(--rule);background:var(--paper);text-align:right;padding:0 8px;font-family:var(--display);font-weight:700;font-size:18px;border-radius:0}
+.prules input:focus{outline:0;border-color:var(--ink)}
+.prules .hd{font-size:11.5px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.wt{display:inline-block;width:7px;height:7px;background:var(--hot);margin-right:6px;transform:translateY(-1px)}
+.team li{grid-template-columns:minmax(0,1fr) 84px 36px}
+.audit{font-family:var(--mono);font-size:12px;list-style:none;padding:0;margin:0;border-top:1.5px solid var(--rule-strong)}
+.audit li{padding:8px 0;border-bottom:1px dashed var(--rule);color:var(--ink-2)}
+.check{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:500}
+.check input{width:20px;height:20px;accent-color:var(--ink)}
+
+/* ---------- Guide ---------- */
+.steps{list-style:none;margin:0;padding:0;border-top:1.5px solid var(--rule-strong);counter-reset:s}
+.steps li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;padding:14px 0;border-bottom:1px solid var(--rule);counter-increment:s}
+.steps li::before{content:counter(s);font-family:var(--display);font-weight:900;font-size:40px;line-height:.85}
+.steps b{display:block;font-size:15.5px}
+.steps span{color:var(--ink-2);font-size:14px}
+.prose{max-width:64ch;font-size:14.5px;color:var(--ink-2)}
+.prose p{margin:8px 0}
+.prose strong{color:var(--ink)}
+
+/* ---------- Tooltip ---------- */
+.tip{position:fixed;z-index:70;pointer-events:none;background:var(--band);color:var(--band-ink);font-size:12.5px;padding:7px 9px;max-width:240px;opacity:0;transition:opacity .12s;line-height:1.35}
+.tip.on{opacity:1}
+.tip b{font-family:var(--display);font-weight:800;font-size:17px;color:var(--signal);letter-spacing:.02em}
+
+/* ---------- TV mode ---------- */
+.tv{position:fixed;inset:0;z-index:80;background:var(--ground);color:var(--ink);display:none;overflow:hidden}
+.tv.on{display:grid;grid-template-rows:auto 1fr auto}
+.tvTop{display:flex;align-items:center;gap:24px;padding:2.2vh 3vw 1.6vh}
+.tvTop .mark{font-size:clamp(28px,3.2vw,56px)}
+.tvTop .per{font-family:var(--display);font-weight:800;font-size:clamp(18px,1.9vw,34px);letter-spacing:.08em;text-transform:uppercase;color:var(--signal)}
+.tvTop .clock{margin-left:auto;font-family:var(--display);font-weight:800;font-size:clamp(28px,3.4vw,64px)}
+.tvTop .ibtn{color:var(--muted)}
+.tvMain{display:grid;grid-template-columns:1.25fr 1fr;gap:3vw;padding:0 3vw;min-height:0}
+.tvL{background:var(--band);padding:3vh 2.4vw 0;display:flex;flex-direction:column;min-height:0}
+.tvL .lbl{font-size:clamp(14px,1.4vw,26px);color:var(--signal)}
+.tvL .big{font-size:clamp(90px,13vw,250px);margin-top:1vh}
+.tvL .of{font-size:clamp(14px,1.4vw,26px)}
+.tvL .of b{font-size:clamp(24px,2.6vw,48px)}
+.tvL .track{height:clamp(16px,2.2vh,30px);margin-top:2.6vh}
+.tvL .ticks span{font-size:clamp(12px,1vw,18px)}
+.tvL .status{font-size:clamp(14px,1.25vw,24px)}
+.tvL .podium{margin-top:auto;margin-left:-2.4vw;margin-right:-2.4vw;padding:0 2.4vw}
+.tvL .pod .rk{font-size:clamp(40px,4.6vw,90px)}
+.tvL .pod.p1 .rk{font-size:clamp(54px,6vw,120px)}
+.tvL .pod .nm{font-size:clamp(18px,1.9vw,36px)}
+.tvL .pod .pt{font-size:clamp(26px,2.8vw,54px)}
+.tvL .pod.p1 .pt{font-size:clamp(32px,3.4vw,66px)}
+.tvL .pod.p2{min-height:30vh}.tvL .pod.p1{min-height:37vh}.tvL .pod.p3{min-height:26vh}
+.tvR{display:flex;flex-direction:column;min-height:0}
+.tvTabs{display:flex;gap:2vw;border-bottom:1.5px solid var(--rule-strong);padding-bottom:1vh}
+.tvTabs span{font-family:var(--display);font-weight:800;font-size:clamp(16px,1.5vw,28px);letter-spacing:.06em;text-transform:uppercase;color:var(--faint);position:relative}
+.tvTabs span.on{color:var(--ink)}
+.tvTabs span.on::after{content:"";position:absolute;left:0;right:0;bottom:calc(-1vh - 1.5px);height:4px;background:var(--signal);transform-origin:left;animation:tvprog var(--tvdur,12s) linear}
+@keyframes tvprog{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.tvPanel{flex:1;min-height:0;padding-top:1.4vh;overflow:hidden}
+.tvPanel .row{grid-template-columns:3vw 3.4vw minmax(0,1fr) auto;gap:1.2vw;padding:1.5vh 0;background:transparent}
+.tvPanel .row .rk{font-size:clamp(22px,2.4vw,46px)}
+.tvPanel .av{width:clamp(30px,3vw,56px);height:clamp(30px,3vw,56px);font-size:clamp(12px,1.2vw,22px)}
+.tvPanel .who .nm{font-size:clamp(16px,1.7vw,32px)}
+.tvPanel .bar{height:clamp(5px,.7vh,9px)}
+.tvPanel .row .pts{font-size:clamp(28px,3vw,58px)}
+.tvPanel .catrow .cn{font-size:clamp(15px,1.5vw,28px)}
+.tvPanel .catrow .cv{font-size:clamp(24px,2.4vw,46px)}
+.tvPanel .catrow .cb{height:clamp(12px,1.6vh,22px)}
+.tvPanel .catrow{padding:1.6vh 0}
+.tvPanel .dl{font-size:clamp(13px,1.15vw,22px)}
+.tvPanel .dl .tm{width:5.5em}
+.tvPanel .dl li{padding:1.2vh 0}
+.tvPanel .others{font-size:clamp(14px,1.2vw,22px);color:var(--muted);padding-top:1.6vh}
+.tvSub{font-family:var(--display);font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-size:clamp(13px,1.1vw,20px);margin-top:3.4vh;padding-bottom:1vh;border-bottom:1px solid var(--rule)}
+.tvNames{display:flex;flex-wrap:wrap;gap:1vh 2vw;padding-top:1.4vh}
+.tvNames span{display:inline-flex;align-items:center;gap:.5vw;font-family:var(--display);font-weight:800;font-size:clamp(22px,2.2vw,42px);text-transform:uppercase;letter-spacing:.03em;color:var(--signal)}
+.tvNames .ico{width:1em;height:1em;stroke-width:2.5}
+.tvNames .muted{color:var(--muted)}
+.tvKudos{list-style:none;margin:0;padding:0}
+.tvKudos li{display:flex;align-items:center;gap:.8vw;padding:1.2vh 0;border-bottom:1px solid var(--rule);font-size:clamp(15px,1.35vw,26px)}
+.tvKudos li span{color:var(--muted)}
+.tvKudos .ico{color:var(--hot);flex:none;width:1.2em;height:1.2em}
+.tvFoot{display:flex;align-items:center;gap:2vw;padding:1.6vh 3vw 2.2vh;font-size:clamp(13px,1.1vw,20px);color:var(--muted)}
+.tvFoot .last{color:var(--ink);font-family:var(--mono)}
+.tvFoot .last b{color:var(--signal)}
+.tvCele{position:absolute;left:0;right:0;top:38%;background:var(--signal);color:var(--signal-ink);padding:3vh 3vw;display:flex;align-items:baseline;gap:3vw;transform:scaleY(0);transform-origin:center;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.tvCele.on{transform:none}
+.tvCele .p{font-family:var(--display);font-weight:900;font-size:clamp(70px,10vw,190px);line-height:.85}
+.tvCele .w{font-family:var(--display);font-weight:800;font-size:clamp(28px,3.6vw,70px);text-transform:uppercase;letter-spacing:.03em;line-height:1}
+.tvCele .w small{display:block;font-family:var(--ui);font-weight:600;font-size:clamp(14px,1.4vw,26px);letter-spacing:0;text-transform:none;margin-top:1vh}
+
+/* ---------- Desktop ---------- */
+@media (min-width: 960px){
+  :root{--g:28px}
+  .app{padding-bottom:40px}
+  .nav{display:none}
+  .top{padding-top:22px;padding-bottom:18px}
+  .deskNav{display:flex;gap:4px;margin-left:28px}
+  .deskNav button{height:44px;padding:0 14px;font-family:var(--display);font-weight:700;font-size:17px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+  .deskNav button[aria-current=page]{color:var(--ink);box-shadow:inset 0 -3px 0 var(--ink)}
+  .deskLog{display:inline-flex !important}
+  .seg{max-width:520px;margin-left:var(--g)}
+  .layout .seg{margin-left:0;max-width:none}
+  .layout .colB .actions{padding-top:0}
+  .layout .colB .sect{padding-top:18px}
+  .layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:0 36px;padding:0 var(--g)}
+  .layout > .colA .band{margin:0}
+  .layout .sect,.layout .actions{padding-left:0;padding-right:0}
+  .band{padding-left:24px;padding-right:24px}
+  .podium{margin:0 -24px;padding:0 24px}
+  .sheet{left:50%;right:auto;bottom:auto;top:50%;width:560px;max-height:86vh;transform:translate(-50%,-46%);opacity:0;border:1.5px solid var(--rule-strong);box-shadow:var(--shadow);transition:transform .22s,opacity .22s}
+  .sheet.on{transform:translate(-50%,-50%);opacity:1}
+  .wide2{display:grid;grid-template-columns:1fr 1fr;gap:0 36px;padding:0 var(--g)}
+  .wide2 .sect{padding-left:0;padding-right:0}
+  .grid4{grid-template-columns:repeat(4,1fr)}
+}
+.deskLog{display:none !important}
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important;scroll-behavior:auto !important}
+}
+</style>
+</head>
+<body>
+
+
+<!-- ===== Icon sprite (custom, no emoji) ===== -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-ladder" viewBox="0 0 24 24"><path d="M7 3v18M17 3v18M7 7.5h10M7 12h10M7 16.5h10"/></symbol>
+    <symbol id="i-stats" viewBox="0 0 24 24"><path d="M3 20.5h18M6 17V11M10.5 17V5M15 17v-8M19.5 17v-4"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 4.5v15M4.5 12h15"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-rules" viewBox="0 0 24 24"><path d="M3 6.5h11M18 6.5h3M14 4v5M3 17.5h3M10 17.5h11M10 15v5M3 12h7M14 12h7"/></symbol>
+    <symbol id="i-guide" viewBox="0 0 24 24"><path d="M5.5 3h9l4 4v14h-13zM14.5 3v4h4M8.5 11.5h7M8.5 15h7M8.5 18.5h4"/></symbol>
+    <symbol id="i-tv" viewBox="0 0 24 24"><path d="M3 5h18v12H3zM8 21h8M12 17v4"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/></symbol>
+    <symbol id="i-auto" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v16" /><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 2.5c.6 3.4 5.5 5.4 5.5 11a5.5 5.5 0 0 1-11 0c0-2.8 1.4-4.4 2.6-5.4.2 2 1.2 3.2 2.4 3.4-.4-3.3-.4-6 .5-9z"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V6M6.5 11.5 12 6l5.5 5.5"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v13M6.5 12.5 12 18l5.5-5.5"/></symbol>
+    <symbol id="i-flat" viewBox="0 0 24 24"><path d="M7 12h10"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5.5 5.5"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><path d="M8.5 8.5h12v12h-12zM15.5 8.5v-5h-12v12h5"/></symbol>
+    <symbol id="i-mega" viewBox="0 0 24 24"><path d="M3 9.5v5h3.5l7.5 5v-15l-7.5 5zM17.5 9a4 4 0 0 1 0 6M20 6.5a7.5 7.5 0 0 1 0 11"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2.5 19.5 5.5v6c0 5-3.3 8.4-7.5 9.8-4.2-1.4-7.5-4.8-7.5-9.8v-6z"/><path d="m8.8 12 2.2 2.2 4.2-4.4"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14.5 4 9.5l5-5M4 9.5h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM16 9a4 4 0 0 1 0 6"/></symbol>
+    <!-- badge glyphs (40x40) -->
+    <symbol id="b-frame" viewBox="0 0 40 40"><path class="frame" d="M5 3h30v25L20 37 5 28z"/></symbol>
+    <symbol id="g-opener" viewBox="0 0 40 40"><path class="glyph" d="M11 25h18M14 25a6 6 0 0 1 12 0M20 11v4M12.5 15l2.2 2.2M27.5 15l-2.2 2.2"/></symbol>
+    <symbol id="g-streak" viewBox="0 0 40 40"><path class="glyph" d="M20 9c.5 2.8 4.8 4.6 4.8 9.4a4.8 4.8 0 0 1-9.6 0c0-2.4 1.2-3.8 2.2-4.6.2 1.7 1 2.7 2 2.9-.3-2.8-.3-5.1.6-7.7z"/></symbol>
+    <symbol id="g-attach" viewBox="0 0 40 40"><path class="glyph" d="M16 10v5M24 10v5M13 15h14v3.5a7 7 0 0 1-14 0zM20 25.5v4"/></symbol>
+    <symbol id="g-home" viewBox="0 0 40 40"><path class="glyph" d="M11 20l9-8 9 8M14 18v10h12V18M18 23.5a3 3 0 0 1 4 0"/></symbol>
+    <symbol id="g-bolt" viewBox="0 0 40 40"><path class="glyph" d="M23 8l-9 12.5h6.5L18 31l9-13h-6.5z"/></symbol>
+    <symbol id="g-flag" viewBox="0 0 40 40"><path class="glyph" d="M14 30V9M14 10h12l-3 4.5 3 4.5H14"/></symbol>
+    <symbol id="g-mega" viewBox="0 0 40 40"><path class="glyph" d="M10 17v6h3.5l8.5 5.5v-17L13.5 17zM25.5 16.5a4.5 4.5 0 0 1 0 7"/></symbol>
+  </defs>
+</svg>
+
+<div class="app" id="app">
+  <header class="top">
+    <div>
+      <h1 class="mark">Floorboard</h1>
+      <div class="store" id="storeName">Store team &#183; demo data</div>
+    </div>
+    <nav class="deskNav" id="deskNav" aria-label="Sections"></nav>
+    <div class="grow"></div>
+    <button class="btn solid deskLog" data-act="log"><svg class="ico sm"><use href="#i-plus"/></svg>Log a sale</button>
+    <button class="ibtn" data-act="tv" aria-label="Open TV mode" title="TV mode"><svg class="ico"><use href="#i-tv"/></svg></button>
+    <button class="ibtn" data-act="theme" id="themeBtn" aria-label="Theme"><svg class="ico"><use href="#i-auto"/></svg></button>
+  </header>
+  <div id="segWrap"></div>
+  <main id="main" tabindex="-1"></main>
+</div>
+
+<nav class="nav" id="nav" aria-label="Sections"></nav>
+
+<div class="scrim" id="scrim" hidden></div>
+<section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden></section>
+<section class="dlg" id="dlg" role="dialog" aria-modal="true" hidden></section>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="tip" id="tip" role="tooltip"></div>
+<section class="tv" id="tv" aria-label="TV mode" hidden></section>
+
+<script>
+(() => {
+'use strict';
+
+/* =====================================================================
+   DATA LAYER
+   Every read/write goes through `Store`. Swap `LocalAdapter` for a
+   SharePointAdapter (Power Apps / Graph lists) or SupabaseAdapter with the
+   same five methods and nothing in the UI changes.
+     load()            -> full dataset {team, products, categories, sales, kudos, targets, settings, audit}
+     addSale(sale)     -> persist one sale row
+     updateSale(id, patch) -> e.g. reversal (status:'reversed', reason, by, at)
+     addKudos(k)       -> shout-out
+     saveConfig(cfg)   -> team / products / targets / settings (manager only)
+   Customer identifiers are never part of the schema.
+   ===================================================================== */
+const KEY = 'floorboard.v2';
+const safeGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const safeSet = (k, v) => { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } };
+const safeDel = k => { try { localStorage.removeItem(k); } catch (e) {} };
+
+const LocalAdapter = {
+  async load() { const raw = safeGet(KEY); if (!raw) return null; try { return JSON.parse(raw); } catch (e) { return null; } },
+  async persist(data) { safeSet(KEY, JSON.stringify(data)); },
+  async addSale(s, data) { data.sales.push(s); await this.persist(data); },
+  async updateSale(id, patch, data) { const s = data.sales.find(x => x.id === id); if (s) Object.assign(s, patch); await this.persist(data); },
+  async addKudos(k, data) { data.kudos.push(k); await this.persist(data); },
+  async saveConfig(cfg, data) { Object.assign(data, cfg); await this.persist(data); },
+};
+
+/* ---------- Demo seed ---------- */
+const CATS = [
+  { id: 'acc', name: 'A-SPS Accessory', short: 'Accessory', color: 'var(--c1)' },
+  { id: 'mob', name: 'C&SB Mobility', short: 'Mobility', color: 'var(--c2)' },
+  { id: 'pre', name: 'Prepaid Act', short: 'Prepaid', color: 'var(--c3)' },
+  { id: 'fix', name: 'Consumer Fixed', short: 'Fixed', color: 'var(--c4)' },
+  { id: 'hw', name: 'Hardware', short: 'Hardware', color: 'var(--c5)' },
+];
+const PRODUCTS = [
+  ['p1', 'SPROUT WALL CHG 100W GAN 4PORT', 'acc', 76, 81],
+  ['p2', 'TELSTRA WALL CHG 30W GAN USB-C', 'acc', 23, 23],
+  ['p3', 'SPROUT USB-C TO USB-C CABLE 0.5M', 'acc', 19, 24],
+  ['p4', 'SPROUT IPH 18 PRO PRIVACY TEMP GLASS', 'acc', 43, 48],
+  ['p5', 'SPROUT IPH 18 PRO TEMP GLASS', 'acc', 41, 46],
+  ['p6', 'Pre-Paid SIM Activation', 'pre', 60, 60],
+  ['p7', 'Pre-Paid SIM Kit', 'pre', 15, 15, 1],
+  ['p8', 'Pre-Paid SIM Kit + Activation', 'pre', 70, 70, 1],
+  ['p9', 'Pre-Paid MBB Act', 'pre', 50, 50, 1],
+  ['p10', 'Consumer Fixed 5G', 'fix', 220, 220],
+  ['p11', 'Consumer BBO', 'fix', 240, 240],
+  ['p12', 'CPPN Essential', 'mob', 480, 480],
+  ['p13', 'BPPN Essential', 'mob', 420, 420, 1],
+  ['p14', 'BPPN Premium', 'mob', 560, 560, 1],
+  ['p15', 'MBB Watch Plan', 'mob', 90, 90, 1],
+  ['p16', 'MBB Bundle Plan', 'mob', 160, 160, 1],
+  ['p17', 'MBB Small Plan', 'mob', 110, 110, 1],
+  ['p18', 'MBB Medium Plan', 'mob', 140, 140, 1],
+  ['p19', 'DPC + PP Handset', 'hw', 45, 45],
+].map(([id, name, cat, base, ssp, demo]) => ({ id, name, cat, base, ssp, demo: !!demo }));
+const TEAM = [
+  ['m1', 'Maya', 1.0, 1.25], ['m2', 'Jordan', 1.0, 1.15], ['m3', 'Priya', 1.0, 1.05], ['m4', 'Alex', 1.0, 1.0],
+  ['m5', 'Sam', 0.6, 1.0], ['m6', 'Tahlia', 1.0, 0.9], ['m7', 'Noah', 0.6, 0.95], ['m8', 'Indi', 0.8, 0.85],
+];
+
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function pickW(r, items) { const tot = items.reduce((a, b) => a + b[1], 0); let x = r() * tot; for (const [v, w] of items) { if ((x -= w) <= 0) return v; } return items[0][0]; }
+
+function seed() {
+  const r = rng(20261211);
+  const now = new Date();
+  const qStart = periodRange('quarter', now).start;
+  const start = new Date(qStart); start.setDate(start.getDate() - 7);
+  const mix = [['p1', 9], ['p2', 7], ['p3', 9], ['p4', 8], ['p5', 9], ['p6', 9], ['p7', 3], ['p8', 4], ['p9', 2], ['p10', 3], ['p11', 2.4], ['p12', 1.6], ['p13', .5], ['p14', .3], ['p15', 2], ['p16', 1.5], ['p17', 2], ['p18', 1.5], ['p19', 4]];
+  const sales = []; let n = 0;
+  for (let d = new Date(start); d <= now; d.setDate(d.getDate() + 1)) {
+    const isToday = dayKey(d) === dayKey(now);
+    for (const [id, , fte, skill] of TEAM) {
+      if (r() > 0.35 + fte * 0.5) continue; // rostered off
+      let count = Math.round((2 + r() * 4) * skill * (isToday ? 0.55 : 1));
+      for (let i = 0; i < count; i++) {
+        const pid = pickW(r, mix); const p = PRODUCTS.find(x => x.id === pid);
+        const qty = (p.cat === 'acc' && r() < .22) || (p.cat === 'hw' && r() < .35) ? 2 : 1;
+        const t = new Date(d); t.setHours(9, 15 + Math.floor(r() * 470), Math.floor(r() * 60), 0);
+        if (isToday) { const o = new Date(now); o.setHours(9, 5, 0, 0); const span = Math.max(20 * 60000, now - o); t.setTime(now - 2 * 60000 - r() * span); if (dayKey(t) !== dayKey(now)) continue; }
+        sales.push({ id: 's' + (++n), ts: t.getTime(), member: id, product: p.id, cat: p.cat, qty, base: p.base * qty, ssp: p.ssp * qty, gp: Math.round((p.cat === 'acc' ? 22 : p.cat === 'hw' ? 30 : 0) * qty * (0.6 + r() * .8)) || '', notes: '', status: 'ok', by: id });
+      }
+    }
+  }
+  sales.sort((a, b) => a.ts - b.ts);
+  // one demo reversal so the audit trail has something in it
+  const rv = sales[Math.floor(sales.length * .8)]; if (rv) { rv.status = 'reversed'; rv.reason = 'Customer returned within 14 days'; rv.revAt = rv.ts + 864e5; }
+  const kudos = [
+    { id: 'k1', ts: now.getTime() - 3.2 * 36e5, to: 'm6', from: 'm1', reason: 'Sorted a tricky one' },
+    { id: 'k2', ts: now.getTime() - 26 * 36e5, to: 'm7', from: 'm3', reason: 'Helped a teammate' },
+    { id: 'k3', ts: now.getTime() - 50 * 36e5, to: 'm4', from: 'm2', reason: 'Great customer feedback' },
+  ];
+  return {
+    v: 2,
+    storeName: 'Store team',
+    team: TEAM.map(([id, name, fte]) => ({ id, name, fte, active: true })),
+    categories: CATS.map(c => ({ ...c })),
+    products: PRODUCTS.map(p => ({ ...p })),
+    targets: { store: { today: 2500, week: 17000, month: 72000, quarter: 215000 }, person: { today: 280, week: 1900, month: 8000, quarter: 24000 } },
+    settings: { me: 'm4', sound: false, tvFullLadder: false, theme: 'system' },
+    sales, kudos, audit: rv ? [{ ts: rv.revAt, text: `Reversed ${rv.ssp} pts (${name(rv.member, TEAM)}): ${rv.reason}` }] : [],
+  };
+}
+function name(id, team) { const m = (team || D.team).find(x => (x.id || x[0]) === id); return m ? (m.name || m[1]) : '?'; }
+
+/* ---------- Dates & periods ---------- */
+function dayKey(d) { d = new Date(d); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function sod(d) { d = new Date(d); d.setHours(0, 0, 0, 0); return d; }
+function periodRange(p, ref = new Date()) {
+  const s = sod(ref); let e;
+  if (p === 'today') { e = new Date(s); e.setDate(e.getDate() + 1); }
+  else if (p === 'week') { const dow = (s.getDay() + 6) % 7; s.setDate(s.getDate() - dow); e = new Date(s); e.setDate(e.getDate() + 7); }
+  else if (p === 'month') { s.setDate(1); e = new Date(s); e.setMonth(e.getMonth() + 1); }
+  else { const m = s.getMonth(); const q = Math.floor(((m - 6 + 12) % 12) / 3); s.setMonth((6 + q * 3) % 12, 1); e = new Date(s); e.setMonth(e.getMonth() + 3); }
+  return { start: s, end: e };
+}
+function quarterLabel(ref = new Date()) { const m = ref.getMonth(); return 'Q' + (Math.floor(((m - 6 + 12) % 12) / 3) + 1); }
+const PERIODS = () => [['today', 'Today'], ['week', 'Week'], ['month', 'Month'], ['quarter', quarterLabel()]];
+function paceFrac(p, now = new Date()) {
+  const { start, end } = periodRange(p, now);
+  if (p === 'today') { const o = new Date(start); o.setHours(9, 0); const c = new Date(start); c.setHours(17, 30); return clamp((now - o) / (c - o), 0, 1); }
+  return clamp((now - start) / (end - start), 0, 1);
+}
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const fmt = n => Math.round(n).toLocaleString('en-AU');
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const timeStr = ts => new Date(ts).toLocaleTimeString('en-AU', { hour: 'numeric', minute: '2-digit' }).replace(' ', '').toLowerCase();
+const ord = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');
+
+/* ---------- Calculations ---------- */
+const live = s => s.status !== 'reversed';
+function salesIn(range, before) { return D.sales.filter(s => live(s) && s.ts >= range.start && s.ts < range.end && (!before || s.ts < before)); }
+function totals(range, before) { const t = {}; D.team.forEach(m => t[m.id] = 0); let store = 0; salesIn(range, before).forEach(s => { if (t[s.member] != null) t[s.member] += s.ssp; store += s.ssp; }); return { t, store }; }
+function ranking(range, before) { const { t } = totals(range, before); return D.team.filter(m => m.active).map(m => ({ m, pts: t[m.id] || 0 })).sort((a, b) => b.pts - a.pts || a.m.name.localeCompare(b.m.name)); }
+const personTarget = (m, p) => Math.round(D.targets.person[p] * (p === 'today' ? 1 : (m.fte || 1))); // a shift is a shift; longer periods scale to hours
+const initials = n => n.slice(0, 2).toUpperCase();
+const prod = id => D.products.find(p => p.id === id) || { name: 'Unknown product', cat: 'acc' };
+const cat = id => D.categories.find(c => c.id === id) || D.categories[0];
+
+function dayTotals(memberId) { const m = {}; D.sales.forEach(s => { if (!live(s) || s.member !== memberId) return; const k = dayKey(s.ts); m[k] = (m[k] || 0) + s.ssp; }); return m; }
+function targetStreak(m) { // consecutive worked days hitting daily target; days off don't break it
+  const dt = dayTotals(m.id); const tgt = personTarget(m, 'today'); const days = Object.keys(dt).sort().reverse();
+  let n = 0; const today = dayKey(new Date());
+  for (const k of days) { if (dt[k] >= tgt) n++; else if (k === today) continue; else break; }
+  return n;
+}
+const BADGES = [
+  { id: 'opener', g: 'g-opener', name: 'Opener', rule: 'First sale on the board today' },
+  { id: 'streak', g: 'g-streak', name: 'On a roll', rule: '3+ shifts in a row at daily target (days off don\u2019t count against you)' },
+  { id: 'attach', g: 'g-attach', name: 'Attach ace', rule: '10+ accessory units this period' },
+  { id: 'home', g: 'g-home', name: 'Home connector', rule: '2+ home internet connections this period' },
+  { id: 'bolt', g: 'g-bolt', name: 'Big shift', rule: '400+ points in a single shift this period' },
+  { id: 'flag', g: 'g-flag', name: 'Target hit', rule: 'Reached personal target for this period' },
+  { id: 'mega', g: 'g-mega', name: 'Shout-out', rule: 'Got a shout-out from a teammate this period' },
+];
+function badgesFor(m, p) {
+  const r = periodRange(p); const ss = salesIn(r).filter(s => s.member === m.id); const out = [];
+  const todayR = periodRange('today'); const todays = salesIn(todayR); if (todays.length && todays.reduce((a, b) => a.ts < b.ts ? a : b).member === m.id) out.push('opener');
+  if (targetStreak(m) >= 3) out.push('streak');
+  if (ss.filter(s => s.cat === 'acc').reduce((a, s) => a + s.qty, 0) >= 10) out.push('attach');
+  if (ss.filter(s => s.cat === 'fix').reduce((a, s) => a + s.qty, 0) >= 2) out.push('home');
+  const byDay = {}; ss.forEach(s => { const k = dayKey(s.ts); byDay[k] = (byDay[k] || 0) + s.ssp; }); if (Object.values(byDay).some(v => v >= 400)) out.push('bolt');
+  if (ss.reduce((a, s) => a + s.ssp, 0) >= personTarget(m, p)) out.push('flag');
+  if (D.kudos.some(k => k.to === m.id && k.ts >= r.start && k.ts < r.end)) out.push('mega');
+  return out;
+}
+
+/* ---------- Store ---------- */
+let D = null;
+const Store = {
+  adapter: LocalAdapter,
+  async init() { D = (await this.adapter.load()) || seed(); if (!D.v) D = seed(); await this.adapter.persist(D); },
+  async addSale(s) { await this.adapter.addSale(s, D); },
+  async reverse(id, reason) { const s = D.sales.find(x => x.id === id); if (!s) return; await this.adapter.updateSale(id, { status: 'reversed', reason, revAt: Date.now() }, D); D.audit.unshift({ ts: Date.now(), text: `Reversed ${s.ssp} pts (${name(s.member)}): ${reason}` }); await this.adapter.persist(D); },
+  async kudos(k) { await this.adapter.addKudos(k, D); },
+  async config(cfg) { await this.adapter.saveConfig(cfg, D); },
+  async reset() { safeDel(KEY); D = seed(); await this.adapter.persist(D); },
+};
+
+/* =====================================================================
+   UI
+   ===================================================================== */
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ico = (id, cls = '') => `<svg class="ico ${cls}" aria-hidden="true"><use href="#${id}"/></svg>`;
+const badgeSvg = (g, size) => `<svg class="bm" viewBox="0 0 40 40" ${size ? `width="${size}" height="${size}"` : ''} aria-hidden="true"><path class="frame" d="M5 3h30v25L20 37 5 28z"/><use class="glyph" href="#${g}"/></svg>`;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const UI = { tab: 'ladder', period: 'week', logPerson: null, logProduct: null, logQty: 1, logCat: 'all', logQuery: '', mixTable: false, csvScope: 'period', tvPanel: 0 };
+const TABS = [['ladder', 'Ladder', 'i-ladder'], ['stats', 'Stats', 'i-stats'], ['rules', 'Rules', 'i-rules'], ['guide', 'Guide', 'i-guide']];
+
+function renderChrome() {
+  const nav = $('#nav');
+  const t = id => TABS.find(x => x[0] === id);
+  const navBtn = ([id, label, ic]) => `<button data-tab="${id}" ${UI.tab === id ? 'aria-current="page"' : ''}>${ico(ic)}${label}</button>`;
+  nav.innerHTML = navBtn(t('ladder')) + navBtn(t('stats')) + `<button class="log" data-act="log">${ico('i-plus')}Log</button>` + navBtn(t('rules')) + navBtn(t('guide'));
+  $('#deskNav').innerHTML = TABS.map(([id, label]) => `<button data-tab="${id}" ${UI.tab === id ? 'aria-current="page"' : ''}>${label}</button>`).join('');
+  const th = D.settings.theme; $('#themeBtn').innerHTML = ico(th === 'light' ? 'i-sun' : th === 'dark' ? 'i-moon' : 'i-auto');
+  $('#themeBtn').setAttribute('aria-label', `Theme: ${th}. Tap to change`);
+  $('#storeName').textContent = (D.storeName || 'Store team') + ' \u00b7 demo data';
+}
+
+/* ---------- Shared bits ---------- */
+function ticksFor(p) {
+  const { start, end } = periodRange(p); const span = end - start; const out = [];
+  if (p === 'today') { [[9, '9'], [11, '11'], [13, '1'], [15, '3'], [17, '5']].forEach(([h, l]) => { const o = new Date(start); o.setHours(9); const c = new Date(start); c.setHours(17, 30); const d = new Date(start); d.setHours(h); out.push([(d - o) / (c - o), l]); }); }
+  else if (p === 'week') { 'MTWTFSS'.split('').forEach((l, i) => out.push([(i + .5) / 7, l])); }
+  else if (p === 'month') { for (let d = 1; d <= 29; d += 7) { const x = new Date(start); x.setDate(d); out.push([(x - start + 432e5) / span, String(d)]); } }
+  else { for (let i = 0; i < 3; i++) { const x = new Date(start); x.setMonth(x.getMonth() + i); out.push([(i + .5) / 3, MON[x.getMonth()].toUpperCase()]); } }
+  return out.map(([f, l]) => `<span style="left:${(f * 100).toFixed(2)}%">${l}</span>`).join('');
+}
+function scorebug(p, opts = {}) {
+  const r = periodRange(p); const { store } = totals(r); const tgt = D.targets.store[p]; const frac = paceFrac(p);
+  const expected = tgt * frac; const diff = store - expected; const pct = clamp(store / tgt, 0, 1);
+  const label = PERIODS().find(x => x[0] === p)[1];
+  let status;
+  if (store >= tgt) status = `<b>Target hit.</b> ${fmt(store - tgt)} over. Everything from here is bonus.`;
+  else if (diff >= 0) status = `<b>Ahead of pace</b> by ${fmt(diff)}. ${fmt(tgt - store)} to go.`;
+  else status = `<b>${fmt(-diff)} behind pace.</b> ${fmt(tgt - store)} to go${p !== 'today' ? `, about ${fmt((tgt - store) / Math.max(1, daysLeft(p)))} a day` : ''}.`;
+  const rank = ranking(r).slice(0, 3);
+  const pod = (i, cls) => { const x = rank[i]; return x && x.pts > 0 ? `<div class="pod ${cls}"><div class="rk">${i + 1}</div><div class="nm">${esc(x.m.name)}</div><div class="pt num">${fmt(x.pts)}</div></div>` : `<div class="pod ${cls} empty"><div class="rk">${i + 1}</div><div class="nm">Open</div><div class="pt">&nbsp;</div></div>`; };
+  return `<div class="bandHead"><div><div class="lbl">Store points \u00b7 ${label}</div><div class="big num" data-count="${store}" data-key="store-${p}">${fmt(store)}</div></div>
+    <div class="of">of target<b class="num">${fmt(tgt)}</b>${Math.round(pct * 100)}%</div></div>
+    <div class="track" role="img" aria-label="${fmt(store)} of ${fmt(tgt)} points, ${Math.round(pct * 100)} percent. Pace marker at ${Math.round(frac * 100)} percent."><div class="fill" data-w="${(pct * 100).toFixed(2)}" data-key="sbar-${p}${opts.tv ? '-tv' : ''}"></div><div class="pace" style="left:${(frac * 100).toFixed(2)}%"></div></div>
+    <div class="ticks" aria-hidden="true">${ticksFor(p)}</div>
+    <div class="status"><span class="key" aria-hidden="true"></span><span>${status}</span></div>
+    <div class="podium" aria-label="Top three">${pod(1, 'p2')}${pod(0, 'p1')}${pod(2, 'p3')}</div>`;
+}
+function daysLeft(p) { const { end } = periodRange(p); return Math.max(1, Math.ceil((end - sod(new Date())) / 864e5)); }
+
+function ladderRows(p, opts = {}) {
+  const r = periodRange(p); const rk = ranking(r); const prev = p === 'today' ? null : ranking(r, sod(new Date()).getTime());
+  const frac = paceFrac(p); const me = D.settings.me;
+  let list = rk.map((x, i) => ({ ...x, i }));
+  if (opts.from != null) list = list.slice(opts.from, opts.to);
+  if (!rk.some(x => x.pts > 0)) return `<div class="empty-state">No sales on the board yet ${p === 'today' ? 'today' : 'this period'}. First one in takes the Opener badge.</div>`;
+  return `<ol class="ladder" start="${(opts.from || 0) + 1}">` + list.map(({ m, pts, i }) => {
+    const tgt = personTarget(m, p); const pct = clamp(pts / tgt, 0, 1);
+    let mv = 'i-flat', mvc = '', mvl = 'no change';
+    if (prev) { const pi = prev.findIndex(x => x.m.id === m.id); if (pi > i) { mv = 'i-up'; mvc = 'up'; mvl = `up ${pi - i}`; } else if (pi < i) { mv = 'i-down'; mvc = 'dn'; mvl = `down ${i - pi}`; } }
+    const st = targetStreak(m);
+    const sub = opts.tv ? '' : `<div class="sub">${pts >= tgt ? `Target hit \u00b7 ${fmt(pts - tgt)} over` : `${Math.round(pct * 100)}% of ${fmt(tgt)}${m.fte < 1 ? ` \u00b7 ${Math.round(m.fte * 100)}% hours` : ''}`}</div>`;
+    return `<li class="row${m.id === me && !opts.tv ? ' me' : ''}" data-row="${m.id}">
+      <span class="rk num">${i + 1}</span><span class="av" aria-hidden="true">${initials(m.name)}</span>
+      <div class="who"><div class="nm"><span class="t">${esc(m.name)}</span>${m.id === me && !opts.tv ? '<span class="youTag">YOU</span>' : ''}${st >= 3 ? `<span class="streak" title="${st} shifts in a row at daily target">${ico('i-flame')}${st}</span>` : ''}</div>
+      <div class="bar" aria-hidden="true"><div class="fill${pts >= tgt ? ' done' : ''}" data-w="${(pct * 100).toFixed(2)}" data-key="bar-${p}-${m.id}${opts.tv ? '-tv' : ''}"></div><div class="pace" style="left:${(frac * 100).toFixed(2)}%"></div></div>${sub}</div>
+      <span class="pts num">${fmt(pts)}</span>${opts.tv ? '' : `<span class="mv ${mvc}" aria-label="${mvl}">${ico(mv, 'sm')}</span>`}</li>`;
+  }).join('') + '</ol>';
+}
+function peerLine(p) {
+  const rk = ranking(periodRange(p)); const i = rk.findIndex(x => x.m.id === D.settings.me); if (i < 0) return '';
+  const me = rk[i]; const tgt = personTarget(me.m, p);
+  const parts = [];
+  if (i > 0) { const gap = rk[i - 1].pts - me.pts; parts.push(`<b>${fmt(gap + 1)}</b> to pass ${esc(rk[i - 1].m.name)}`); }
+  else parts.push(`You're <b>leading</b>${rk[1] ? ` by ${fmt(me.pts - rk[1].pts)}` : ''}`);
+  parts.push(me.pts >= tgt ? `target done` : `<b>${fmt(tgt - me.pts)}</b> to your target`);
+  return `<div class="peer">${ico('i-chev', 'sm')}<span>${parts.join(' \u00b7 ')}</span></div>`;
+}
+
+function docket(limit = 8, opts = {}) {
+  const items = D.sales.slice().sort((a, b) => b.ts - a.ts).slice(0, limit);
+  const ks = D.kudos.slice().sort((a, b) => b.ts - a.ts).slice(0, opts.kudos || 0);
+  const today = salesIn(periodRange('today'));
+  const li = s => { const p = prod(s.product); const inner = `<span class="tm">${timeStr(s.ts)}</span><span class="what"><span class="n">${esc(name(s.member).toUpperCase())}</span><span class="p">${esc(p.name)}${s.qty > 1 ? ' x' + s.qty : ''}</span><span class="dots"></span></span><span class="v num">${s.status === 'reversed' ? '' : '+'}${fmt(s.ssp)}</span>`;
+    return `<li class="${s.status === 'reversed' ? 'rev' : ''}">${opts.tv ? inner : `<button class="rowbtn" data-sale="${s.id}" aria-label="Sale ${esc(p.name)}, ${fmt(s.ssp)} points. Open to reverse.">${inner}</button>`}</li>`; };
+  return `<div class="docket"><div class="dh"><span>Docket \u00b7 latest sales</span><span>${dayKey(new Date()).split('-').reverse().join('/')}</span></div>
+    <ul class="dl">${items.map(li).join('')}</ul>${ks.length ? '<div class="dh" style="border-top:1.5px dashed var(--faint);border-bottom:0;padding:10px 0 0;margin-top:8px"><span>Shout-outs</span></div><ul class="dl">' : '<ul class="dl">'}${ks.map(k => `<li><span class="tm">${timeStr(k.ts)}</span><span class="what ko">${ico('i-mega', 'sm')}<span class="n">${esc(name(k.to).toUpperCase())}</span><span class="p">${esc(k.reason)} (from ${esc(name(k.from))})</span></span></li>`).join('')}</ul>
+    <div class="foot"><span>${today.length} sales today</span><span class="num">${fmt(today.reduce((a, s) => a + s.ssp, 0))} pts</span></div></div>`;
+}
+
+/* ---------- Screens ---------- */
+const segHTML = () => `<div class="seg" role="group" aria-label="Period">${PERIODS().map(([id, l]) => `<button data-period="${id}" aria-pressed="${UI.period === id}">${l}</button>`).join('')}</div>`;
+function viewLadder() {
+  const p = UI.period;
+  return `<div class="layout"><div class="colA">${segHTML()}
+      <section class="band" aria-label="Store progress">${scorebug(p)}</section>
+      <section class="sect"><div class="sectHead"><h2 class="h2">The ladder</h2><span class="aside-note">bar = personal target \u00b7 <span style="color:var(--hot-text)">|</span> = pace</span></div>
+      ${ladderRows(p)}${peerLine(p)}</section>
+    </div><div class="colB">
+      <div class="actions"><button class="btn solid" data-act="log">${ico('i-plus', 'sm')}Log a sale</button><button class="btn" data-act="kudos">${ico('i-mega', 'sm')}Shout-out</button></div>
+      <section class="sect">${docket(8, { kudos: 2 })}<p class="note">Tap a line to reverse it (returns, mistakes). Reversals stay on the record.</p></section>
+    </div></div>`;
+}
+
+function viewStats() {
+  const p = UI.period; const r = periodRange(p); const ss = salesIn(r);
+  const tot = ss.reduce((a, s) => a + s.ssp, 0); const units = ss.reduce((a, s) => a + s.qty, 0);
+  const acc = ss.filter(s => s.cat === 'acc').reduce((a, s) => a + s.qty, 0);
+  const svc = ss.filter(s => s.cat !== 'acc' && s.cat !== 'hw').length;
+  const gp = ss.reduce((a, s) => a + (+s.gp || 0), 0);
+  const byCat = D.categories.map(c => { const xs = ss.filter(s => s.cat === c.id); return { c, pts: xs.reduce((a, s) => a + s.ssp, 0), units: xs.reduce((a, s) => a + s.qty, 0), n: xs.length }; });
+  const maxC = Math.max(1, ...byCat.map(x => x.pts));
+  const rk = ranking(r);
+  const mixRows = rk.map(({ m, pts }) => { const segs = D.categories.map(c => ({ c, v: ss.filter(s => s.member === m.id && s.cat === c.id).reduce((a, s) => a + s.ssp, 0) })); return { m, pts, segs }; });
+  const maxP = Math.max(1, ...mixRows.map(x => x.pts));
+  const label = PERIODS().find(x => x[0] === p)[1];
+  return `${segHTML()}<div class="wide2"><div>
+    <section class="sect"><div class="sectHead"><h2 class="h2">${label} at a glance</h2></div>
+      <div class="kpis">
+        <div class="kpi"><div class="k">Store points</div><div class="v num">${fmt(tot)}</div><div class="d">${Math.round(tot / D.targets.store[p] * 100)}% of target</div></div>
+        <div class="kpi"><div class="k">Sales logged</div><div class="v num">${fmt(ss.length)}</div><div class="d">${fmt(units)} units</div></div>
+        <div class="kpi"><div class="k">Accessory units</div><div class="v num">${fmt(acc)}</div><div class="d">${ss.length ? (acc / Math.max(1, svc)).toFixed(1) : '0'} per service sale</div></div>
+        <div class="kpi"><div class="k">Accessory &amp; hardware GP</div><div class="v num">$${fmt(gp)}</div><div class="d">where entered</div></div>
+      </div>
+      <div class="sectHead" style="margin-top:26px"><h2 class="h2">Points by category</h2></div>
+      <ul class="catrows">${byCat.map(x => `<li class="catrow" data-tip="<b>${fmt(x.pts)} pts</b><br>${esc(x.c.name)}<br>${x.n} sales \u00b7 ${x.units} units"><span class="cn"><i class="sw" style="background:${x.c.color}"></i>${esc(x.c.name)}</span><span class="cv num">${fmt(x.pts)}<small>${tot ? Math.round(x.pts / tot * 100) : 0}%</small></span><span class="cb"><i style="width:${(x.pts / maxC * 100).toFixed(1)}%;background:${x.c.color}"></i></span></li>`).join('')}</ul>
+    </section>
+    <section class="sect"><div class="sectHead"><h2 class="h2">Badges</h2><span class="aside-note">${label.toLowerCase()}</span></div>
+      <ul class="badges">${BADGES.map(b => { const holders = D.team.filter(m => m.active && badgesFor(m, p).includes(b.id)); return `<li class="badge${holders.length ? '' : ' locked'}">${badgeSvg(b.g)}<div><div class="bn">${b.name}</div><div class="bd">${b.rule}</div>${holders.length ? `<div class="holders">${holders.map(m => `<span class="av" title="${esc(m.name)}">${initials(m.name)}</span>`).join('')}</div>` : ''}</div></li>`; }).join('')}</ul>
+    </section>
+    </div><div>
+    <section class="sect"><div class="sectHead"><h2 class="h2">Trend</h2><span class="aside-note">${p === 'quarter' ? 'by week' : p === 'today' ? 'by hour' : 'by day'}</span></div>
+      <div class="legend"><span><i style="background:var(--ink)"></i>Store points</span><span><i class="ln"></i>Target pace</span></div>
+      ${trendChart(p)}
+      <div class="sectHead" style="margin-top:26px"><h2 class="h2">Team mix</h2><button class="lnk" data-act="mixtable">${UI.mixTable ? 'Show bars' : 'Show table'}</button></div>
+      ${UI.mixTable ? `<div class="tblwrap"><table class="tbl"><thead><tr><th>Name</th>${D.categories.map(c => `<th>${esc(c.short)}</th>`).join('')}<th>Total</th></tr></thead><tbody>${mixRows.map(x => `<tr><td>${esc(x.m.name)}</td>${x.segs.map(s => `<td class="num">${fmt(s.v)}</td>`).join('')}<td class="num"><b>${fmt(x.pts)}</b></td></tr>`).join('')}</tbody></table></div>`
+      : `<div class="legend">${D.categories.map(c => `<span><i style="background:${c.color}"></i>${esc(c.short)}</span>`).join('')}</div>
+      <ul class="mix">${mixRows.map(x => `<li><span>${esc(x.m.name)}</span><span class="stack" style="width:${Math.max(2, x.pts / maxP * 100).toFixed(1)}%">${x.segs.filter(s => s.v > 0).map(s => `<i style="flex:${s.v};background:${s.c.color}" data-tip="<b>${fmt(s.v)} pts</b><br>${esc(x.m.name)} \u00b7 ${esc(s.c.short)}"></i>`).join('')}</span><span class="tot num">${fmt(x.pts)}</span></li>`).join('')}</ul>`}
+    </section>
+    <section class="sect"><div class="sectHead"><h2 class="h2">Hot streaks</h2><span class="aside-note">shifts in a row at daily target</span></div>
+      <ul class="badges">${D.team.filter(m => m.active).map(m => ({ m, s: targetStreak(m) })).sort((a, b) => b.s - a.s).slice(0, 5).filter(x => x.s >= 2).map(({ m, s }) => `<li class="badge" style="grid-template-columns:48px minmax(0,1fr) auto"><span class="av" style="width:40px;height:40px;margin:0 4px">${initials(m.name)}</span><div><div class="bn">${esc(m.name)}</div><div class="bd">${s ? `${s} shift${s > 1 ? 's' : ''} at ${fmt(personTarget(m, 'today'))}+` : 'Next shift starts it'}</div></div><span class="streak" style="font-size:26px">${ico('i-flame')}${s}</span></li>`).join('') || '<li class="empty-state">No streaks yet. Hit your daily target two shifts running to start one.</li>'}</ul>
+    </section></div></div>`;
+}
+
+function trendChart(p) {
+  const { start, end } = periodRange(p); const now = new Date(); const buckets = [];
+  if (p === 'today') { for (let h = 9; h <= 17; h++) { const a = new Date(start); a.setHours(h); const b = new Date(a); b.setHours(h + 1); buckets.push({ a, b, l: String(h > 12 ? h - 12 : h), tip: `${h > 12 ? h - 12 : h}${h >= 12 ? 'pm' : 'am'}` }); } }
+  else if (p === 'quarter') { const a0 = periodRange('week', start).start; for (let a = new Date(a0); a < end; a.setDate(a.getDate() + 7)) { const b = new Date(a); b.setDate(b.getDate() + 7); buckets.push({ a: new Date(a), b, l: a.getDate() <= 7 ? MON[a.getMonth()] : '', tip: `Week of ${a.getDate()} ${MON[a.getMonth()]}` }); } }
+  else { for (let a = new Date(start); a < end; a.setDate(a.getDate() + 1)) { const b = new Date(a); b.setDate(b.getDate() + 1); buckets.push({ a: new Date(a), b, l: p === 'week' ? 'MTWTFSS'[(a.getDay() + 6) % 7] : (a.getDate() % 7 === 1 ? String(a.getDate()) : ''), tip: `${'Sun Mon Tue Wed Thu Fri Sat'.split(' ')[a.getDay()]} ${a.getDate()} ${MON[a.getMonth()]}` }); } }
+  const ss = salesIn({ start, end });
+  buckets.forEach(b => { b.v = ss.filter(s => s.ts >= b.a && s.ts < b.b).reduce((x, s) => x + s.ssp, 0); b.future = b.a > now; b.cur = now >= b.a && now < b.b; });
+  const per = D.targets.store[p] / buckets.length;
+  const max = Math.max(per * 1.25, ...buckets.map(b => b.v)) || 1;
+  const narrow = innerWidth < 600; const W = narrow ? 360 : 560, H = narrow ? 190 : 210, L = 30, B = 22, T = 8, w = (W - L) / buckets.length, bw = Math.max(2, Math.min(26, w * .62));
+  const y = v => T + (H - T - B) * (1 - v / max);
+  const step = niceStep(max); const grid = []; for (let g = 0; g <= max; g += step) grid.push(g);
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Store points ${p === 'quarter' ? 'per week' : p === 'today' ? 'per hour' : 'per day'} against target pace">
+    ${grid.map(g => `<line class="grid" x1="${L}" x2="${W}" y1="${y(g)}" y2="${y(g)}"/><text x="${L - 6}" y="${y(g) + 4}" text-anchor="end">${g >= 1000 ? (g / 1000) + 'k' : g}</text>`).join('')}
+    ${buckets.map((b, i) => { const x = L + i * w + (w - bw) / 2; const h = Math.max(0, y(0) - y(b.v)); return `${b.v ? `<path class="col${b.cur ? ' today' : ''}" d="M${x},${y(0)}V${y(b.v) + Math.min(4, h)}q0,-4 4,-4h${bw - 8}q4,0 4,4V${y(0)}z"/>` : ''}<rect class="hit" x="${L + i * w}" y="${T}" width="${w}" height="${H - T - B}" data-tip="<b>${fmt(b.v)} pts</b><br>${b.tip}${b.future ? ' (to come)' : ''}"/>${b.l ? `<text x="${L + i * w + w / 2}" y="${H - 6}" text-anchor="middle">${b.l}</text>` : ''}`; }).join('')}
+    <line class="tgt" x1="${L}" x2="${W}" y1="${y(per)}" y2="${y(per)}"/>
+    <line class="base" x1="${L}" x2="${W}" y1="${y(0)}" y2="${y(0)}"/>
+  </svg>`;
+}
+function niceStep(max) { const raw = max / 4; const p = Math.pow(10, Math.floor(Math.log10(raw))); const n = raw / p; return (n < 1.5 ? 1 : n < 3 ? 2 : n < 7 ? 5 : 10) * p; }
+
+function viewRules() {
+  const T = D.targets; const weighted = D.products.filter(p => p.ssp > p.base);
+  const tIn = (grp, k, l) => `<label class="field"><span>${l}</span><input type="number" inputmode="numeric" min="0" step="10" value="${T[grp][k]}" data-tgt="${grp}.${k}"></label>`;
+  return `<div class="wide2"><div>
+    <section class="sect"><div class="sectHead"><h2 class="h2">Targets</h2></div>
+      <p class="note" style="padding-top:0">Manager settings. In the real version these sit behind manager sign-in.</p>
+      <div class="step">Store</div><div class="grid4">${tIn('store', 'today', 'Day')}${tIn('store', 'week', 'Week')}${tIn('store', 'month', 'Month')}${tIn('store', 'quarter', quarterLabel())}</div>
+      <div class="step" style="margin-top:20px">Personal (full-time)</div><div class="grid4">${tIn('person', 'today', 'Day')}${tIn('person', 'week', 'Week')}${tIn('person', 'month', 'Month')}${tIn('person', 'quarter', quarterLabel())}</div>
+      <p class="note">Part-timers get a target scaled to their hours, so the ladder compares effort fairly.</p>
+      <div class="sectHead" style="margin-top:24px"><h2 class="h2">Team</h2><button class="lnk" data-act="addmember">Add person</button></div>
+      <ul class="prules team"><li><span class="hd">Name</span><span class="hd" style="text-align:right">Hours %</span><span></span></li>
+      ${D.team.map(m => `<li><input style="text-align:left;font-family:var(--ui);font-weight:600;font-size:15px" value="${esc(m.name)}" data-mname="${m.id}" aria-label="Name" ${m.active ? '' : 'disabled'}><input type="number" min="10" max="100" step="10" value="${Math.round(m.fte * 100)}" data-mfte="${m.id}" aria-label="Hours percent for ${esc(m.name)}" ${m.active ? '' : 'disabled'}><button class="ibtn" data-mtoggle="${m.id}" aria-label="${m.active ? 'Archive' : 'Restore'} ${esc(m.name)}" title="${m.active ? 'Archive (keeps their sales)' : 'Restore'}">${ico(m.active ? 'i-close' : 'i-undo', 'sm')}</button></li>`).join('')}</ul>
+      <label class="field" style="margin-top:16px"><span>This device belongs to</span><select data-me>${D.team.filter(m => m.active).map(m => `<option value="${m.id}" ${D.settings.me === m.id ? 'selected' : ''}>${esc(m.name)}</option>`).join('')}</select></label>
+      <div class="sectHead" style="margin-top:24px"><h2 class="h2">Screen &amp; sound</h2></div>
+      <label class="check"><input type="checkbox" data-set="tvFullLadder" ${D.settings.tvFullLadder ? 'checked' : ''}>Show the full ladder on the TV (off = top 5 only, nobody's last on the big screen)</label>
+      <label class="check"><input type="checkbox" data-set="sound" ${D.settings.sound ? 'checked' : ''}>Play a short tick when a sale is logged</label>
+    </section>
+    </div><div>
+    <section class="sect"><div class="sectHead"><h2 class="h2">Point rules</h2><button class="lnk" data-act="addproduct">Add product</button></div>
+      <p class="note" style="padding-top:0">Same as the Point Rules tab: base and SSP points per unit. Values marked <span class="demo">DEMO</span> are placeholders until the real sheet is checked.</p>
+      ${weighted.length ? `<p class="note"><span class="wt"></span>${weighted.length} products earn extra SSP points over base. Worth checking against current fair-incentive rules before going live (see Guide).</p>` : ''}
+      <ul class="prules" style="margin-top:12px"><li><span class="hd">Product</span><span class="hd" style="text-align:right">Base</span><span class="hd" style="text-align:right">SSP</span><span></span></li>
+      ${D.categories.map(c => D.products.filter(p => p.cat === c.id).map(p => `<li><span class="pn">${p.ssp > p.base ? '<span class="wt" title="Weighted above base"></span>' : ''}${esc(p.name)}${p.demo ? '<span class="demo">DEMO</span>' : ''}<span class="pc" style="display:block">${esc(c.name)}</span></span><input type="number" min="0" value="${p.base}" data-pbase="${p.id}" aria-label="Base points for ${esc(p.name)}"><input type="number" min="0" value="${p.ssp}" data-pssp="${p.id}" aria-label="SSP points for ${esc(p.name)}"><span></span></li>`).join('')).join('')}</ul>
+    </section>
+    <section class="sect"><div class="sectHead"><h2 class="h2">Export</h2></div>
+      <p class="note" style="padding-top:0">Copies a CSV in the Sale Log column order (no customer column). Paste it straight into Excel.</p>
+      <div class="cats" style="margin:8px 0 0;padding:0" role="group" aria-label="Export scope"><button data-csv="period" aria-pressed="${UI.csvScope === 'period'}">This ${PERIODS().find(x => x[0] === UI.period)[1].toLowerCase()}</button><button data-csv="all" aria-pressed="${UI.csvScope === 'all'}">Everything</button><button data-csv="summary" aria-pressed="${UI.csvScope === 'summary'}">Points summary</button></div>
+      <label class="field"><span class="sr">CSV</span><textarea id="csv" readonly wrap="off">${esc(csv(UI.csvScope))}</textarea></label>
+      <div class="actions" style="padding:10px 0 0"><button class="btn solid" data-act="copycsv">${ico('i-copy', 'sm')}Copy CSV</button><span class="aside-note" id="copyMsg" role="status" style="align-self:center"></span></div>
+    </section>
+    <section class="sect"><div class="sectHead"><h2 class="h2">Fair-play log</h2></div>
+      <ul class="audit">${D.audit.length ? D.audit.slice(0, 12).map(a => `<li>${new Date(a.ts).toLocaleDateString('en-AU', { day: 'numeric', month: 'short' })} ${timeStr(a.ts)} \u00b7 ${esc(a.text)}</li>`).join('') : '<li>No reversals yet.</li>'}</ul>
+      <div class="actions" style="padding:16px 0 0"><button class="btn" data-act="reset">Reset demo data</button></div>
+    </section></div></div>`;
+}
+
+function viewGuide() {
+  return `<div class="wide2">
+    <section class="sect"><div class="sectHead"><h2 class="h2">How it works</h2></div>
+      <ol class="steps">
+        <li><div><b>Log it at the counter</b><span>Tap Log, tap the product, tap the big button. Your name is already picked. Points come from the Point Rules, same as the spreadsheet.</span></div></li>
+        <li><div><b>Watch the store bar</b><span>The bar up top is the whole team's target. The orange line is where we should be by now. Ahead of the line = on pace.</span></div></li>
+        <li><div><b>Chase your own bar</b><span>Under each name is progress to a personal target, scaled to hours. Part-timers aren't competing with full-time totals.</span></div></li>
+        <li><div><b>Fix mistakes honestly</b><span>Returned or wrong? Tap the line on the docket and reverse it with a reason. It stays in the fair-play log.</span></div></li>
+        <li><div><b>Put it on the TV</b><span>The screen icon opens TV mode for the back-office screen. It rotates the ladder, category race and latest wins, and celebrates each sale.</span></div></li>
+      </ol>
+    </section>
+    <section class="sect"><div class="sectHead"><h2 class="h2">Ground rules</h2></div>
+      <div class="prose">
+        <p><strong>No customer details. Ever.</strong> No CAC, account numbers, phone numbers, names or emails. The app has no field for them, and notes reject anything that looks like an ID. Customer data stays in the store's systems.</p>
+        <p><strong>Right product, right customer.</strong> Points reward good sales, not pushy ones. A sale the customer didn't need gets reversed, and the points go with it.</p>
+        <p><strong>Team first.</strong> The store target is the headline. The TV shows the top five, not who's last.</p>
+        <p><strong>Shout-outs count.</strong> Great saves, helping a teammate and good feedback get recognised next to sales.</p>
+        <p><strong>Rules check.</strong> Australia's draft telco consumer protections standard (ACMA, 2026) proposes limits on incentives that favour particular products, including team and non-cash ones. The store manager should confirm the point weightings are OK before this replaces the spreadsheet.</p>
+      </div>
+      <div class="privacy">${ico('i-shield')}<span>This is a demo with made-up names and numbers, saved only in this browser. Real store data should live in an approved company system (see the setup notes).</span></div>
+    </section></div>`;
+}
+
+/* ---------- CSV ---------- */
+function csvCell(v) { v = String(v == null ? '' : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+function csv(scope) {
+  if (scope === 'summary') { const rows = [['Team Member', ...PERIODS().map(p => p[1] + ' points'), 'Month target']]; D.team.forEach(m => rows.push([m.name, ...PERIODS().map(([p]) => totals(periodRange(p)).t[m.id] || 0), personTarget(m, 'month')])); return rows.map(r => r.map(csvCell).join(',')).join('\n'); }
+  const r = scope === 'all' ? { start: 0, end: Infinity } : periodRange(UI.period);
+  const rows = [['Date', 'Time', 'Team Member', 'Category', 'Product', 'Qty', 'GP ($)', 'Base Points', 'SSP Points', 'Notes', 'Status']];
+  D.sales.filter(s => s.ts >= r.start && s.ts < r.end).sort((a, b) => a.ts - b.ts).forEach(s => { const d = new Date(s.ts); rows.push([d.toLocaleDateString('en-AU'), timeStr(s.ts), name(s.member), cat(s.cat).name, prod(s.product).name, s.qty, s.gp, s.base, s.ssp, s.notes, s.status === 'reversed' ? 'Reversed: ' + (s.reason || '') : '']); });
+  return rows.map(r => r.map(csvCell).join(',')).join('\n');
+}
+
+/* ---------- Render + bar animation + FLIP ---------- */
+const lastW = new Map();
+function render(opts = {}) {
+  const before = new Map(); if (opts.flip) document.querySelectorAll('#main [data-row]').forEach(el => before.set(el.dataset.row, el.getBoundingClientRect().top));
+  renderChrome();
+  const v = { ladder: viewLadder, stats: viewStats, rules: viewRules, guide: viewGuide }[UI.tab]();
+  $('#main').innerHTML = v;
+  animateBars($('#main'));
+  if (opts.flip && !reduce) document.querySelectorAll('#main [data-row]').forEach(el => { const t0 = before.get(el.dataset.row); if (t0 == null) return; const dy = t0 - el.getBoundingClientRect().top; if (Math.abs(dy) < 2) return; el.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 650, easing: 'cubic-bezier(.2,.8,.2,1)' }); });
+  if (opts.flash) { const el = $(`#main [data-row="${opts.flash}"]`); if (el) el.classList.add('flash'); }
+  if (opts.countFrom != null) { const el = $(`#main [data-key="store-${UI.period}"]`); if (el) countUp(el, opts.countFrom, +el.dataset.count); }
+  if ($('#tv').classList.contains('on')) renderTV();
+}
+function animateBars(root) {
+  root.querySelectorAll('[data-w]').forEach(el => { const k = el.dataset.key; const to = el.dataset.w + '%'; const from = lastW.has(k) ? lastW.get(k) : '0%'; el.style.width = from; lastW.set(k, to); });
+  requestAnimationFrame(() => requestAnimationFrame(() => root.querySelectorAll('[data-w]').forEach(el => { el.style.width = el.dataset.w + '%'; })));
+  root.querySelectorAll('.catrow .cb i').forEach(el => { const w = el.style.width; if (reduce) return; el.style.width = '0%'; requestAnimationFrame(() => requestAnimationFrame(() => el.style.width = w)); });
+}
+function countUp(el, from, to, dur = 900) {
+  if (reduce || from === to) { el.textContent = fmt(to); return; }
+  const t0 = performance.now(); const step = t => { const k = clamp((t - t0) / dur, 0, 1); const e = 1 - Math.pow(1 - k, 3); el.textContent = fmt(from + (to - from) * e); if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step);
+}
+
+/* ---------- Overlays ---------- */
+let lastFocus = null;
+function openLayer(el) { lastFocus = document.activeElement; const sc = $('#scrim'); sc.hidden = false; el.hidden = false; requestAnimationFrame(() => { sc.classList.add('on'); el.classList.add('on'); const f = el.querySelector('[data-autofocus]') || el.querySelector('button,input,select'); if (f) f.focus({ preventScroll: true }); }); document.body.style.overflow = 'hidden'; }
+function closeLayer(el) { const sc = $('#scrim'); el.classList.remove('on'); if (!$('#sheet').classList.contains('on') && !$('#dlg').classList.contains('on')) sc.classList.remove('on'); setTimeout(() => { el.hidden = true; if (!sc.classList.contains('on')) { sc.hidden = true; document.body.style.overflow = ''; } }, reduce ? 0 : 260); if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true }); }
+function trap(e, el) { if (e.key !== 'Tab') return; const f = [...el.querySelectorAll('button:not([disabled]),input:not([disabled]),select,textarea,summary,[tabindex="0"]')].filter(x => x.offsetParent !== null); if (!f.length) return; const a = f[0], b = f[f.length - 1]; if (e.shiftKey && document.activeElement === a) { e.preventDefault(); b.focus(); } else if (!e.shiftKey && document.activeElement === b) { e.preventDefault(); a.focus(); } }
+
+function dialog({ title, body, actions }) {
+  const d = $('#dlg'); d.setAttribute('aria-labelledby', 'dlgT');
+  d.innerHTML = `<div class="in"><h2 id="dlgT">${title}</h2>${body}<div class="row2">${actions.map((a, i) => `<button class="btn ${a.solid ? 'solid' : ''}" data-dlg="${i}" ${a.focus ? 'data-autofocus' : ''}>${a.label}</button>`).join('')}</div></div>`;
+  d.onclick = e => { const b = e.target.closest('[data-dlg]'); if (!b) return; const a = actions[+b.dataset.dlg]; if (a.run && a.run(d) === false) return; closeLayer(d); };
+  openLayer(d);
+}
+
+/* ---------- Log a sale ---------- */
+const ID_LIKE = /(\d[\s-]?){6,}|@|\b(cac|acct|account|dob|licen[cs]e)\b/i;
+function openLog() {
+  if (!UI.logPerson || !D.team.find(m => m.id === UI.logPerson && m.active)) UI.logPerson = D.settings.me;
+  UI.logProduct = null; UI.logQty = 1; UI.logQuery = '';
+  renderLog(); openLayer($('#sheet'));
+}
+function topPicks() { const c = {}; D.sales.slice(-300).forEach(s => c[s.product] = (c[s.product] || 0) + 1); return Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, 6).map(x => x[0]); }
+function productList() {
+  const q = UI.logQuery.trim().toLowerCase();
+  let list = UI.logCat === 'top' ? topPicks().map(prod).filter(p => p.id) : D.products.filter(p => UI.logCat === 'all' || p.cat === UI.logCat);
+  if (q) list = D.products.filter(p => p.name.toLowerCase().includes(q) || cat(p.cat).name.toLowerCase().includes(q));
+  if (!list.length) return `<div class="empty-state">No product matches "${esc(UI.logQuery)}". Check the spelling, or ask a manager to add it under Rules.</div>`;
+  return `<ul class="plist">${list.map(p => `<li><button class="prod" data-prod="${p.id}" aria-pressed="${UI.logProduct === p.id}"><i class="sw" style="background:${cat(p.cat).color}"></i><span><span class="pn">${esc(p.name)}${p.demo ? '<span class="demo">DEMO</span>' : ''}</span><span class="pc" style="display:block">${esc(cat(p.cat).name)}${p.cat === 'hw' ? ' \u00b7 per unit' : ''}</span></span><span class="pv num">${fmt(p.ssp)}<small>PTS</small></span></button></li>`).join('')}</ul>`;
+}
+function logFooter() { const p = UI.logProduct && prod(UI.logProduct); const pts = p ? p.ssp * UI.logQty : 0; return `<div class="qty" role="group" aria-label="Quantity"><button data-qty="-1" aria-label="One fewer">${ico('i-minus', 'sm')}</button><output class="num" aria-live="polite">${UI.logQty}</output><button data-qty="1" aria-label="One more">${ico('i-plus', 'sm')}</button></div><button class="logbtn" data-act="commit" ${p ? '' : 'disabled'}><span>${p ? 'Log it' : 'Pick a product'}</span>${p ? `<b class="num">+${fmt(pts)}</b>` : ''}</button>`; }
+function renderLog() {
+  const sh = $('#sheet');
+  sh.innerHTML = `<div class="sh"><h2 id="sheetTitle" tabindex="-1" data-autofocus>Log a sale</h2><button class="ibtn" data-act="closesheet" aria-label="Close">${ico('i-close')}</button></div>
+  <div class="body" id="logBody">
+    <div class="step"><span>Who</span></div>
+    <div class="people" role="group" aria-label="Team member">${D.team.filter(m => m.active).map(m => `<button class="pp" data-person="${m.id}" aria-pressed="${UI.logPerson === m.id}"><span class="av">${initials(m.name)}</span>${esc(m.name)}</button>`).join('')}</div>
+    <div class="step"><span>What</span></div>
+    <div class="cats" role="group" aria-label="Category">${[['top', 'Top picks'], ['all', 'All'], ...D.categories.map(c => [c.id, c.short])].map(([id, l]) => `<button data-lcat="${id}" aria-pressed="${UI.logCat === id && !UI.logQuery}">${esc(l)}</button>`).join('')}</div>
+    <label class="search">${ico('i-search', 'sm')}<span class="sr">Search products</span><input id="logQ" type="search" placeholder="Search products" value="${esc(UI.logQuery)}" autocomplete="off"></label>
+    <div id="plist">${productList()}</div>
+    <details class="more"><summary>${ico('i-chev', 'sm')}Add GP or a note (optional)</summary>
+      <label class="field"><span>GP ($)</span><input id="logGp" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00"></label>
+      <label class="field"><span>Note (no customer details)</span><input id="logNote" type="text" maxlength="80" placeholder="e.g. bundle with case" autocomplete="off"><span class="err" id="noteErr" hidden></span></label>
+    </details>
+    <div class="privacy">${ico('i-shield')}<span>No CAC, account or phone numbers, names or emails. Customer identifiers never go in here.</span></div>
+  </div><div class="foot" id="logFoot">${logFooter()}</div>`;
+  sh.onkeydown = e => { if (e.key === 'Escape') closeLayer(sh); trap(e, sh); };
+  const q = $('#logQ'); q.oninput = () => { UI.logQuery = q.value; $('#plist').innerHTML = productList(); sh.querySelectorAll('[data-lcat]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lcat === UI.logCat && !UI.logQuery))); };
+}
+async function commitSale() {
+  const p = prod(UI.logProduct); if (!p.id) return;
+  const note = ($('#logNote') || {}).value || ''; const gp = ($('#logGp') || {}).value || '';
+  if (note && ID_LIKE.test(note)) { const e = $('#noteErr'); e.hidden = false; e.textContent = 'That looks like a customer number or contact detail. Please remove it.'; $('#logNote').focus(); return; }
+  const m = D.team.find(x => x.id === UI.logPerson);
+  const r = periodRange(UI.period); const beforeRank = ranking(r).findIndex(x => x.m.id === m.id); const beforeStore = totals(r).store;
+  const beforePts = totals(periodRange(UI.period)).t[m.id] || 0; const tgt = personTarget(m, UI.period); const storeTgt = D.targets.store[UI.period];
+  const s = { id: 's' + Date.now().toString(36), ts: Date.now(), member: m.id, product: p.id, cat: p.cat, qty: UI.logQty, base: p.base * UI.logQty, ssp: p.ssp * UI.logQty, gp: gp ? +(+gp).toFixed(2) : '', notes: note.trim(), status: 'ok', by: D.settings.me };
+  await Store.addSale(s); UI.logPerson = m.id;
+  closeLayer($('#sheet'));
+  if (UI.tab !== 'ladder') UI.tab = 'ladder';
+  const afterRank = ranking(r).findIndex(x => x.m.id === m.id); const afterStore = beforeStore + s.ssp;
+  setTimeout(() => render({ flip: true, flash: m.id, countFrom: beforeStore }), reduce ? 0 : 180);
+  let t3 = '';
+  if (beforeStore < storeTgt && afterStore >= storeTgt) t3 = 'Store target hit. Nice work, team.';
+  else if (beforePts < tgt && beforePts + s.ssp >= tgt) t3 = `${m.name} hits their target`;
+  else if (afterRank < beforeRank) t3 = `Up to ${ord(afterRank + 1)}`;
+  toast(s, m, p, t3, /target/i.test(t3));
+  beep(); try { navigator.vibrate && navigator.vibrate(18); } catch (e) {}
+  tvCelebrate(s, m, p, t3);
+}
+let toastTimer;
+function toast(s, m, p, t3, big) {
+  const t = $('#toast');
+  t.innerHTML = `<div class="tin"><div class="plus num">+${fmt(s.ssp)}</div><div class="tx"><div class="t1">${esc(m.name)}</div><div class="t2">${esc(p.name)}${s.qty > 1 ? ' x' + s.qty : ''}</div>${t3 ? `<div class="t3">${esc(t3)}</div>` : ''}</div><button data-undo="${s.id}">Undo</button></div>`;
+  t.classList.toggle('big', !!big); t.classList.add('on');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), big ? 4200 : 3200);
+  if (!reduce) { const orig = t.querySelector('.plus'); orig.textContent = '+0'; const t0 = performance.now(); const step = n => { const k = clamp((n - t0) / 600, 0, 1); orig.textContent = '+' + fmt(s.ssp * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); }
+}
+let actx;
+function beep() { if (!D.settings.sound) return; try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); const t = actx.currentTime; [[880, 0], [1320, .08]].forEach(([f, d]) => { const o = actx.createOscillator(), g = actx.createGain(); o.frequency.value = f; o.type = 'triangle'; g.gain.setValueAtTime(0, t + d); g.gain.linearRampToValueAtTime(.12, t + d + .01); g.gain.exponentialRampToValueAtTime(.0001, t + d + .18); o.connect(g).connect(actx.destination); o.start(t + d); o.stop(t + d + .2); }); } catch (e) {} }
+
+/* ---------- Shout-out & reversal ---------- */
+const REASONS = ['Great customer feedback', 'Helped a teammate', 'Great save', 'Sorted a tricky one'];
+function openKudos() {
+  dialog({ title: 'Shout-out', body: `<p>Recognise something that doesn't show up in points.</p>
+    <label class="field"><span>Who</span><select id="kTo">${D.team.filter(m => m.active && m.id !== D.settings.me).map(m => `<option value="${m.id}">${esc(m.name)}</option>`).join('')}</select></label>
+    <div class="step">For</div><div class="radio">${REASONS.map((r, i) => `<label><input type="radio" name="kr" value="${esc(r)}" ${i === 0 ? 'checked' : ''}>${esc(r)}</label>`).join('')}</div>`,
+    actions: [{ label: 'Cancel' }, { label: 'Send shout-out', solid: true, focus: true, run: d => { const to = $('#kTo', d).value; const reason = d.querySelector('input[name=kr]:checked').value; Store.kudos({ id: 'k' + Date.now().toString(36), ts: Date.now(), to, from: D.settings.me, reason }).then(() => render()); } }] });
+}
+function openReverse(id) {
+  const s = D.sales.find(x => x.id === id); if (!s) return; const p = prod(s.product);
+  if (s.status === 'reversed') { dialog({ title: 'Already reversed', body: `<p>${esc(p.name)} (${fmt(s.ssp)} pts, ${esc(name(s.member))}) was reversed: ${esc(s.reason || 'no reason given')}.</p>`, actions: [{ label: 'OK', solid: true, focus: true }] }); return; }
+  dialog({ title: 'Reverse this sale?', body: `<p><b>${esc(name(s.member))}</b> \u00b7 ${esc(p.name)}${s.qty > 1 ? ' x' + s.qty : ''} \u00b7 ${timeStr(s.ts)}<br>${fmt(s.ssp)} points come off the board. It stays in the fair-play log.</p>
+    <div class="radio">${['Logged by mistake', 'Customer returned it', 'Sale cancelled'].map((r, i) => `<label><input type="radio" name="rr" value="${r}" ${i === 0 ? 'checked' : ''}>${r}</label>`).join('')}</div>`,
+    actions: [{ label: 'Keep it' }, { label: 'Reverse', solid: true, focus: true, run: d => { const reason = d.querySelector('input[name=rr]:checked').value; Store.reverse(id, reason).then(() => render({ flip: true })); } }] });
+}
+
+/* ---------- TV mode ---------- */
+let tvTimer, clockTimer;
+const TVP = [['ladder', 'Ladder'], ['race', 'Category race'], ['wins', 'Latest wins']];
+function renderTV() {
+  const tv = $('#tv'); const p = UI.period; const label = PERIODS().find(x => x[0] === p)[1]; const pn = UI.tvPanel;
+  let panel = '';
+  if (TVP[pn][0] === 'ladder') { const full = D.settings.tvFullLadder; const rk = ranking(periodRange(p)); panel = ladderRows(p, { tv: true, from: 3, to: full ? rk.length : 5 }) + (!full && rk.length > 5 ? `<div class="others">+ ${rk.length - 5} more on the ladder. Every point counts toward the store bar.</div>` : '');; const hit = rk.filter(x => x.pts >= personTarget(x.m, p)); const ks = D.kudos.slice().sort((a, b) => b.ts - a.ts).slice(0, 3); panel += `<div class="tvSub">On target this ${label.toLowerCase()}</div><div class="tvNames">${hit.length ? hit.map(x => `<span>${ico('i-check')}${esc(x.m.name)}</span>`).join('') : '<span class="muted">First one there gets the flag</span>'}</div>` + (ks.length ? `<div class="tvSub">Shout-outs</div><ul class="tvKudos">${ks.map(k => `<li>${ico('i-mega')}<b>${esc(name(k.to))}</b> ${esc(k.reason.toLowerCase())}<span> from ${esc(name(k.from))}</span></li>`).join('')}</ul>` : ''); }
+  else if (TVP[pn][0] === 'race') { const ss = salesIn(periodRange(p)); const by = D.categories.map(c => ({ c, v: ss.filter(s => s.cat === c.id).reduce((a, s) => a + s.ssp, 0) })); const mx = Math.max(1, ...by.map(x => x.v)); panel = `<ul class="catrows">${by.map(x => `<li class="catrow"><span class="cn"><i class="sw" style="background:${x.c.color}"></i>${esc(x.c.name)}</span><span class="cv num">${fmt(x.v)}</span><span class="cb"><i style="width:${(x.v / mx * 100).toFixed(1)}%;background:${x.c.color}"></i></span></li>`).join('')}</ul>`; }
+  else panel = docket(6, { tv: true, kudos: 2 });
+  const last = D.sales.filter(live).slice().sort((a, b) => b.ts - a.ts)[0];
+  tv.innerHTML = `<div class="tvTop"><div class="mark">Floorboard</div><div class="per">${label}</div><div class="clock num" id="tvClock"></div><button class="ibtn" data-act="tvoff" aria-label="Exit TV mode">${ico('i-close')}</button></div>
+    <div class="tvMain"><section class="tvL band">${scorebug(p, { tv: true })}</section>
+      <section class="tvR"><div class="tvTabs" style="--tvdur:12s">${TVP.map((x, i) => `<span class="${i === pn ? 'on' : ''}">${x[1]}</span>`).join('')}</div><div class="tvPanel">${TVP[pn][0] === 'ladder' ? '<div style="font-family:var(--display);font-weight:700;letter-spacing:.08em;color:var(--muted);font-size:clamp(13px,1.1vw,20px);padding-bottom:.6vh">CHASING THE PODIUM</div>' : ''}${panel}</div></section></div>
+    <div class="tvFoot">${last ? `<span>Last sale</span><span class="last">${timeStr(last.ts)} \u00b7 ${esc(name(last.member).toUpperCase())} \u00b7 ${esc(prod(last.product).name)} <b>+${fmt(last.ssp)}</b></span>` : ''}<span style="margin-left:auto">Press Esc to exit</span></div>
+    <div class="tvCele" id="tvCele" aria-live="polite"></div>`;
+  animateBars(tv); tick();
+}
+function tick() { const c = $('#tvClock'); if (c) c.textContent = new Date().toLocaleTimeString('en-AU', { hour: 'numeric', minute: '2-digit' }).replace(' ', '').toLowerCase(); }
+function openTV() {
+  const tv = $('#tv'); tv.hidden = false; tv.classList.add('on'); UI.tvPanel = 0; renderTV();
+  try { if (document.documentElement.requestFullscreen && matchMedia('(min-width: 960px)').matches) document.documentElement.requestFullscreen().catch(() => {}); } catch (e) {}
+  clearInterval(tvTimer); tvTimer = setInterval(() => { UI.tvPanel = (UI.tvPanel + 1) % TVP.length; renderTV(); }, 12000);
+  clearInterval(clockTimer); clockTimer = setInterval(tick, 15000);
+  $('[data-act=tvoff]', tv).focus();
+}
+function closeTV() { const tv = $('#tv'); tv.classList.remove('on'); tv.hidden = true; clearInterval(tvTimer); clearInterval(clockTimer); try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {} }
+function tvCelebrate(s, m, p, t3) {
+  if (!$('#tv').classList.contains('on')) return; const c = $('#tvCele'); if (!c) return;
+  c.innerHTML = `<div class="p num">+${fmt(s.ssp)}</div><div class="w">${esc(m.name)}<small>${esc(p.name)}${t3 ? ' \u00b7 ' + esc(t3) : ''}</small></div>`;
+  c.classList.add('on'); setTimeout(() => c && c.classList.remove('on'), 3200);
+}
+
+/* ---------- Tooltip ---------- */
+const tip = $('#tip');
+document.addEventListener('pointermove', e => { const t = e.target.closest && e.target.closest('[data-tip]'); if (!t || e.pointerType === 'touch') { tip.classList.remove('on'); return; } tip.innerHTML = t.dataset.tip; tip.classList.add('on'); const w = tip.offsetWidth, h = tip.offsetHeight; tip.style.left = clamp(e.clientX + 14, 8, innerWidth - w - 8) + 'px'; tip.style.top = clamp(e.clientY - h - 12, 8, innerHeight - h - 8) + 'px'; });
+document.addEventListener('pointerdown', e => { const t = e.target.closest && e.target.closest('[data-tip]'); if (!t || e.pointerType !== 'touch') { tip.classList.remove('on'); return; } tip.innerHTML = t.dataset.tip; tip.classList.add('on'); const r = t.getBoundingClientRect(); tip.style.left = clamp(r.left, 8, innerWidth - tip.offsetWidth - 8) + 'px'; tip.style.top = clamp(r.top - tip.offsetHeight - 8, 8, innerHeight) + 'px'; clearTimeout(tip._t); tip._t = setTimeout(() => tip.classList.remove('on'), 2200); });
+
+/* ---------- Events ---------- */
+function applyTheme() { const t = D.settings.theme; if (t === 'system') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', t); }
+document.addEventListener('click', async e => {
+  const el = e.target.closest('button,[data-tab]'); if (!el) return;
+  if (el.dataset.tab) { UI.tab = el.dataset.tab; render(); $('#main').focus({ preventScroll: true }); scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); return; }
+  if (el.dataset.period) { UI.period = el.dataset.period; render(); return; }
+  if (el.dataset.person) { UI.logPerson = el.dataset.person; document.querySelectorAll('[data-person]').forEach(b => b.setAttribute('aria-pressed', String(b === el))); return; }
+  if (el.dataset.lcat) { UI.logCat = el.dataset.lcat; UI.logQuery = ''; const q = $('#logQ'); if (q) q.value = ''; document.querySelectorAll('[data-lcat]').forEach(b => b.setAttribute('aria-pressed', String(b === el))); $('#plist').innerHTML = productList(); return; }
+  if (el.dataset.prod) { UI.logProduct = el.dataset.prod; document.querySelectorAll('[data-prod]').forEach(b => b.setAttribute('aria-pressed', String(b === el))); $('#logFoot').innerHTML = logFooter(); return; }
+  if (el.dataset.qty) { UI.logQty = clamp(UI.logQty + +el.dataset.qty, 1, 20); $('#logFoot').innerHTML = logFooter(); return; }
+  if (el.dataset.sale) { openReverse(el.dataset.sale); return; }
+  if (el.dataset.undo) { const id = el.dataset.undo; $('#toast').classList.remove('on'); await Store.reverse(id, 'Undone straight after logging'); render({ flip: true }); return; }
+  if (el.dataset.mtoggle) { const m = D.team.find(x => x.id === el.dataset.mtoggle); m.active = !m.active; if (!m.active && D.settings.me === m.id) D.settings.me = (D.team.find(x => x.active) || m).id; await Store.config({ team: D.team, settings: D.settings }); render(); return; }
+  if (el.dataset.csv) { UI.csvScope = el.dataset.csv; render(); return; }
+  switch (el.dataset.act) {
+    case 'log': openLog(); break;
+    case 'closesheet': closeLayer($('#sheet')); break;
+    case 'commit': commitSale(); break;
+    case 'kudos': openKudos(); break;
+    case 'tv': openTV(); break;
+    case 'tvoff': closeTV(); break;
+    case 'mixtable': UI.mixTable = !UI.mixTable; render(); break;
+    case 'theme': { const order = ['system', 'light', 'dark']; D.settings.theme = order[(order.indexOf(D.settings.theme) + 1) % 3]; applyTheme(); await Store.config({ settings: D.settings }); renderChrome(); break; }
+    case 'copycsv': { const ta = $('#csv'); let ok = false; try { await navigator.clipboard.writeText(ta.value); ok = true; } catch (err) { try { ta.focus(); ta.select(); ok = document.execCommand('copy'); } catch (e2) {} } $('#copyMsg').textContent = ok ? 'Copied. Paste into Excel.' : 'Select the text above and copy it.'; if (!ok) { ta.focus(); ta.select(); } break; }
+    case 'reset': dialog({ title: 'Reset demo data?', body: '<p>This clears every logged sale and setting in this browser and reloads the made-up demo data.</p>', actions: [{ label: 'Cancel', focus: true }, { label: 'Reset', solid: true, run: () => { Store.reset().then(() => { applyTheme(); render(); }); } }] }); break;
+    case 'addmember': dialog({ title: 'Add person', body: '<label class="field"><span>First name</span><input id="nm" maxlength="20" data-autofocus autocomplete="off"></label><label class="field"><span>Hours %</span><input id="nf" type="number" min="10" max="100" step="10" value="100"></label>', actions: [{ label: 'Cancel' }, { label: 'Add', solid: true, run: d => { const n = $('#nm', d).value.trim(); if (!n) { $('#nm', d).focus(); return false; } D.team.push({ id: 'm' + Date.now().toString(36), name: n, fte: clamp((+$('#nf', d).value || 100) / 100, .1, 1), active: true }); Store.config({ team: D.team }).then(() => render()); } }] }); break;
+    case 'addproduct': dialog({ title: 'Add product', body: `<label class="field"><span>Product name (as in the dropdown)</span><input id="pn" maxlength="60" data-autofocus autocomplete="off"></label><label class="field"><span>Category</span><select id="pc">${D.categories.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></label><div class="grid4" style="grid-template-columns:1fr 1fr"><label class="field"><span>Base points</span><input id="pb" type="number" min="0" value="0"></label><label class="field"><span>SSP points</span><input id="ps" type="number" min="0" value="0"></label></div>`, actions: [{ label: 'Cancel' }, { label: 'Add', solid: true, run: d => { const n = $('#pn', d).value.trim(); if (!n) { $('#pn', d).focus(); return false; } D.products.push({ id: 'p' + Date.now().toString(36), name: n, cat: $('#pc', d).value, base: +$('#pb', d).value || 0, ssp: +$('#ps', d).value || 0, demo: false }); Store.config({ products: D.products }).then(() => render()); } }] }); break;
+  }
+});
+document.addEventListener('change', async e => {
+  const t = e.target;
+  if (t.dataset.tgt) { const [g, k] = t.dataset.tgt.split('.'); D.targets[g][k] = Math.max(1, +t.value || 1); await Store.config({ targets: D.targets }); }
+  else if (t.dataset.pbase || t.dataset.pssp) { const p = D.products.find(x => x.id === (t.dataset.pbase || t.dataset.pssp)); p[t.dataset.pbase ? 'base' : 'ssp'] = Math.max(0, +t.value || 0); p.demo = false; await Store.config({ products: D.products }); }
+  else if (t.dataset.mname) { const m = D.team.find(x => x.id === t.dataset.mname); m.name = t.value.trim() || m.name; await Store.config({ team: D.team }); }
+  else if (t.dataset.mfte) { const m = D.team.find(x => x.id === t.dataset.mfte); m.fte = clamp((+t.value || 100) / 100, .1, 1); await Store.config({ team: D.team }); }
+  else if (t.matches('[data-me]')) { D.settings.me = t.value; UI.logPerson = t.value; await Store.config({ settings: D.settings }); }
+  else if (t.dataset.set) { D.settings[t.dataset.set] = t.checked; await Store.config({ settings: D.settings }); }
+});
+document.addEventListener('keydown', e => {
+  const dlg = $('#dlg'); if (dlg.classList.contains('on')) { if (e.key === 'Escape') closeLayer(dlg); else trap(e, dlg); return; }
+  if (e.key === 'Escape' && $('#tv').classList.contains('on')) closeTV();
+});
+$('#scrim').addEventListener('click', () => { if ($('#dlg').classList.contains('on')) closeLayer($('#dlg')); else closeLayer($('#sheet')); });
+window.addEventListener('storage', async e => { if (e.key !== KEY) return; D = (await Store.adapter.load()) || D; render(); });
+setInterval(() => { if (!document.hidden && UI.tab === 'ladder' && !$('#sheet').classList.contains('on')) render(); }, 60000);
+
+Store.init().then(() => { applyTheme(); render(); const h = (location.hash || '').slice(1); if (h === 'tv') openTV(); else if (h === 'log') openLog(); else if (TABS.some(t => t[0] === h)) { UI.tab = h; render(); } });
+})();
+</script>
+
+</body>
+</html>
